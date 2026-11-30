@@ -13,6 +13,7 @@ import {
   computeHouseStandings,
   computeMatchClockElapsedMs,
   computeMatchMinute,
+  computeStandingsDiff,
   computeTopAthletes,
   createReopenedEvent,
   createRevertedUpcomingEvent,
@@ -35,6 +36,7 @@ import {
   getEventPointRules,
   getEventTypeLabel,
   getFieldMeasurementConfig,
+  getAthleteStandingKey,
   getMatchDurationMins,
   groupStudentsByHouseForModal,
   hasAssignedHouseParticipants,
@@ -58,6 +60,7 @@ import {
   QUICK_CATEGORY_PRESETS,
   QUICK_EVENT_PRESET_GROUPS,
   rankFieldTrials,
+  resolveAutoScoringMode,
   resolveCarouselIndex,
   resolveEffectiveEventType,
   resolveEventParticipants,
@@ -1415,6 +1418,107 @@ test('Field Event Dual Scroll Wheel Picker: smart labels, auto-ranges (0-5m, 0-1
   assert.equal(formatFieldWheelValue(65, 99), '65.99m');
   assert.equal(formatFieldWheelValue(-2, 120), '0.99m');
 });
+
+test('computeStandingsDiff tracks rank shifts, point increments, and initial paint suppression cleanly', () => {
+  const initial = [
+    { id: 'red', rank: 1, points: 25, gold: 3, silver: 2, bronze: 1 },
+    { id: 'blue', rank: 2, points: 22, gold: 2, silver: 3, bronze: 1 },
+    { id: 'green', rank: 3, points: 15, gold: 1, silver: 1, bronze: 2 },
+    { id: 'yellow', rank: 4, points: 10, gold: 1, silver: 0, bronze: 1 },
+  ];
+
+  // 1. Initial load (no prior snapshot) produces zero spurious deltas
+  const firstDiff = computeStandingsDiff(null, initial);
+  assert.equal(firstDiff.red.changed, false);
+  assert.equal(firstDiff.red.rankDelta, 0);
+  assert.equal(firstDiff.red.pointsDelta, 0);
+  assert.equal(firstDiff.red.prevPoints, 25);
+
+  // 2. Score submission pushes Blue from #2 (22 pts) to #1 (32 pts) and Yellow from #4 to #3
+  const next = [
+    { id: 'blue', rank: 1, points: 32, gold: 4, silver: 3, bronze: 1 },
+    { id: 'red', rank: 2, points: 25, gold: 3, silver: 2, bronze: 1 },
+    { id: 'yellow', rank: 3, points: 16, gold: 2, silver: 0, bronze: 2 },
+    { id: 'green', rank: 4, points: 15, gold: 1, silver: 1, bronze: 2 },
+  ];
+  const updateDiff = computeStandingsDiff(initial, next);
+
+  assert.equal(updateDiff.blue.changed, true);
+  assert.equal(updateDiff.blue.rankDelta, 1); // moved UP from #2 to #1
+  assert.equal(updateDiff.blue.pointsDelta, 10);
+  assert.equal(updateDiff.blue.prevPoints, 22);
+  assert.equal(updateDiff.blue.goldDelta, 2);
+
+  assert.equal(updateDiff.red.changed, true);
+  assert.equal(updateDiff.red.rankDelta, -1); // moved DOWN from #1 to #2
+  assert.equal(updateDiff.red.pointsDelta, 0);
+
+  assert.equal(updateDiff.yellow.changed, true);
+  assert.equal(updateDiff.yellow.rankDelta, 1);
+  assert.equal(updateDiff.yellow.pointsDelta, 6);
+  assert.equal(updateDiff.yellow.bronzeDelta, 1);
+
+  assert.equal(updateDiff.green.changed, true);
+  assert.equal(updateDiff.green.rankDelta, -1);
+
+  // 3. New athlete entering tabulation gets full pointsDelta from 0
+  const athleteKey1 = getAthleteStandingKey({ chestNo: ' 104 ', name: 'Aarav', house: 'blue' });
+  const athleteKey2 = getAthleteStandingKey({ chestNo: '', name: 'Diya Nair', house: 'red' });
+  assert.equal(athleteKey1, 'chest:104');
+  assert.equal(athleteKey2, 'name:diya nair:red');
+
+  const athleteDiff = computeStandingsDiff(
+    [{ id: athleteKey1, rank: 1, points: 5, gold: 1, silver: 0, bronze: 0 }],
+    [
+      { id: athleteKey1, rank: 1, points: 10, gold: 2, silver: 0, bronze: 0 },
+      { id: athleteKey2, rank: 2, points: 5, gold: 1, silver: 0, bronze: 0 },
+    ]
+  );
+  assert.equal(athleteDiff[athleteKey1].pointsDelta, 5);
+  assert.equal(athleteDiff[athleteKey2].prevPoints, 0);
+  assert.equal(athleteDiff[athleteKey2].pointsDelta, 5);
+  assert.equal(athleteDiff[athleteKey2].changed, true);
+});
+
+test('resolveAutoScoringMode routes Cricket, Team/Match sports, and Track/Field/Individual events automatically', () => {
+  // Cricket -> Live Cricket Board
+  assert.equal(resolveAutoScoringMode({ name: 'Cricket Final', type: 'cricket' }), 'cricket');
+  assert.equal(resolveAutoScoringMode({ name: 'Inter-House Cricket', type: 'team' }), 'cricket');
+
+  // Team / Match sports -> Live Match Scoreboard (with Halves/Sets/Rounds)
+  const teamSports = [
+    { name: 'Football Final', type: 'team' as const, expectedPeriod: 'Half / Period' },
+    { name: 'Volleyball Final', type: 'team' as const, expectedPeriod: 'Set' },
+    { name: 'Kabaddi Championship', type: 'team' as const, expectedPeriod: 'Half / Period' },
+    { name: 'Tug of War', type: 'team' as const, expectedPeriod: 'Round' },
+    { name: 'Badminton Doubles', type: 'individual' as const, expectedPeriod: 'Set' },
+    { name: 'Table Tennis Final', type: 'individual' as const, expectedPeriod: 'Set' },
+  ];
+  for (const sport of teamSports) {
+    assert.equal(resolveAutoScoringMode(sport), 'team', `Expected team board for ${sport.name}`);
+    assert.equal(
+      detectLiveMatchSportProfile(sport.name).periodLabelTitle,
+      sport.expectedPeriod,
+      `Expected ${sport.expectedPeriod} for ${sport.name}`
+    );
+  }
+
+  // Track, Field, Relay & Individual events -> Podium Winners panel
+  const podiumEvents = [
+    { name: '100m Sprint', type: 'individual' as const },
+    { name: 'Long Jump', type: 'individual' as const },
+    { name: 'High Jump', type: 'individual' as const },
+    { name: 'Shot Put', type: 'individual' as const },
+    { name: 'Discus Throw', type: 'individual' as const },
+    { name: 'Javelin Throw', type: 'individual' as const },
+    { name: 'Chess', type: 'individual' as const },
+    { name: '4x100m Relay', type: 'group' as const },
+  ];
+  for (const ev of podiumEvents) {
+    assert.equal(resolveAutoScoringMode(ev), 'individual', `Expected podium board for ${ev.name}`);
+  }
+});
+
 
 
 

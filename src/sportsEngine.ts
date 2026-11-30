@@ -412,6 +412,17 @@ export function isCricketEvent(
   return resolveEffectiveEventType(ev) === 'cricket';
 }
 
+export type ScoringPanelMode = 'individual' | 'team' | 'cricket';
+
+export function resolveAutoScoringMode(
+  ev: Pick<SportEvent, 'name' | 'type'> | null | undefined
+): ScoringPanelMode {
+  const effective = resolveEffectiveEventType(ev);
+  if (effective === 'cricket') return 'cricket';
+  if (effective === 'team') return 'team';
+  return 'individual';
+}
+
 export function getEventPointRules(
   state: Pick<SportsDayState, 'pointRules'>,
   ev: Pick<SportEvent, 'name' | 'type'>
@@ -1901,5 +1912,120 @@ export function createReopenedEvent(
     updatedAt: now,
   };
 }
+
+export interface StandingsRowSnapshot {
+  id: string;
+  rank: number;
+  points: number;
+  gold: number;
+  silver: number;
+  bronze: number;
+}
+
+export interface StandingsDelta {
+  id: string;
+  prevRank: number | null;
+  nextRank: number;
+  rankDelta: number;
+  prevPoints: number;
+  nextPoints: number;
+  pointsDelta: number;
+  goldDelta: number;
+  silverDelta: number;
+  bronzeDelta: number;
+  changed: boolean;
+}
+
+export function getAthleteStandingKey(athlete: {
+  chestNo?: string;
+  name?: string;
+  house?: string;
+}): string {
+  const chest = String(athlete?.chestNo || '').trim().toLowerCase();
+  if (chest) return `chest:${chest}`;
+  const name = String(athlete?.name || '').trim().toLowerCase();
+  const house = String(athlete?.house || '').trim().toLowerCase();
+  return `name:${name}:${house}`;
+}
+
+export function computeStandingsDiff(
+  prevRows: ReadonlyArray<StandingsRowSnapshot> | null | undefined,
+  nextRows: ReadonlyArray<StandingsRowSnapshot>
+): Record<string, StandingsDelta> {
+  const result: Record<string, StandingsDelta> = {};
+  const hasPrev = Array.isArray(prevRows) && prevRows.length > 0;
+  const prevMap = new Map<string, StandingsRowSnapshot>();
+  if (hasPrev) {
+    for (const row of prevRows) {
+      prevMap.set(row.id, row);
+    }
+  }
+
+  for (const row of nextRows) {
+    if (!hasPrev) {
+      result[row.id] = {
+        id: row.id,
+        prevRank: null,
+        nextRank: row.rank,
+        rankDelta: 0,
+        prevPoints: row.points,
+        nextPoints: row.points,
+        pointsDelta: 0,
+        goldDelta: 0,
+        silverDelta: 0,
+        bronzeDelta: 0,
+        changed: false,
+      };
+      continue;
+    }
+
+    const prev = prevMap.get(row.id);
+    if (!prev) {
+      result[row.id] = {
+        id: row.id,
+        prevRank: null,
+        nextRank: row.rank,
+        rankDelta: 0,
+        prevPoints: 0,
+        nextPoints: row.points,
+        pointsDelta: row.points,
+        goldDelta: row.gold,
+        silverDelta: row.silver,
+        bronzeDelta: row.bronze,
+        changed: row.points > 0 || row.gold > 0 || row.silver > 0 || row.bronze > 0,
+      };
+      continue;
+    }
+
+    const rankDelta = prev.rank - row.rank;
+    const pointsDelta = row.points - prev.points;
+    const goldDelta = row.gold - prev.gold;
+    const silverDelta = row.silver - prev.silver;
+    const bronzeDelta = row.bronze - prev.bronze;
+    const changed =
+      rankDelta !== 0 ||
+      pointsDelta !== 0 ||
+      goldDelta !== 0 ||
+      silverDelta !== 0 ||
+      bronzeDelta !== 0;
+
+    result[row.id] = {
+      id: row.id,
+      prevRank: prev.rank,
+      nextRank: row.rank,
+      rankDelta,
+      prevPoints: prev.points,
+      nextPoints: row.points,
+      pointsDelta,
+      goldDelta,
+      silverDelta,
+      bronzeDelta,
+      changed,
+    };
+  }
+
+  return result;
+}
+
 
 

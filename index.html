@@ -251,6 +251,223 @@
         transform: scale(1.06);
       }
 
+      /* Reactive Podium Winner Rows & Smooth Standings / Live Tabulation Motion */
+      .podium-winner-row {
+        transition:
+          transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 260ms ease,
+          border-color 260ms ease,
+          box-shadow 260ms ease;
+      }
+
+      .podium-winner-row:focus-within {
+        border-color: #94a3b8;
+        background-color: #ffffff;
+        box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+      }
+
+      @keyframes podiumRowPopulated {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.2);
+        }
+        40% {
+          transform: translateY(-1px) scale(1.006);
+          border-color: #818cf8;
+          background-color: #eef2ff;
+          box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.22);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+        }
+      }
+
+      .podium-row-populated {
+        animation: podiumRowPopulated 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @keyframes podiumRowSubmitted {
+        0% {
+          transform: translateY(0) scale(1);
+          border-color: #cbd5e1;
+          box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.28);
+        }
+        35% {
+          transform: translateY(-2px) scale(1.012);
+          border-color: #10b981;
+          background-color: #ecfdf5;
+          box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.28), 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+        }
+      }
+
+      .podium-row-submitted {
+        animation: podiumRowSubmitted 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--podium-stagger, 0ms) both;
+      }
+
+      @keyframes podiumSavedFade {
+        0% {
+          opacity: 0;
+          transform: translateY(3px);
+        }
+        18% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        82% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-2px);
+        }
+      }
+
+      .podium-saved-active {
+        animation: podiumSavedFade 2400ms cubic-bezier(0.22, 1, 0.36, 1) var(--podium-stagger, 0ms) forwards;
+      }
+
+      @keyframes podiumResultRowEnter {
+        0% {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .podium-result-row {
+        transition: background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .podium-result-row-enter {
+        animation: podiumResultRowEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) var(--row-stagger, 0ms) both;
+      }
+
+      .standings-card {
+        transition:
+          border-color 240ms ease,
+          box-shadow 240ms ease,
+          background-color 240ms ease;
+      }
+
+      .standings-table-row {
+        transition: background-color 240ms ease;
+      }
+
+      @keyframes standingsRowFlash {
+        0% {
+          background-color: rgba(16, 185, 129, 0.14);
+        }
+        100% {
+          background-color: transparent;
+        }
+      }
+
+      @keyframes standingsCardFlash {
+        0% {
+          border-color: #10b981;
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+        100% {
+          border-color: #e2e8f0;
+          box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+        }
+      }
+
+      .standings-row-updated {
+        animation: standingsRowFlash 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .standings-card-updated {
+        animation: standingsCardFlash 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @keyframes standingsPointsBump {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.12);
+          color: #047857;
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .standings-points-bump {
+        display: inline-block;
+        transform-origin: right center;
+        animation: standingsPointsBump 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @keyframes standingsDeltaIn {
+        0% {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        20% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .standings-delta-cue {
+        animation: standingsDeltaIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .standings-bar-fill {
+        transition: width 540ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes scoringPanelEnter {
+        0% {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .scoring-panel-enter {
+        animation: scoringPanelEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .podium-winner-row,
+        .podium-result-row,
+        .standings-card,
+        .standings-table-row,
+        .standings-bar-fill {
+          transition: none !important;
+        }
+        .podium-row-populated,
+        .podium-row-submitted,
+        .podium-saved-active,
+        .podium-result-row-enter,
+        .standings-row-updated,
+        .standings-card-updated,
+        .standings-points-bump,
+        .standings-delta-cue,
+        .scoring-panel-enter {
+          animation: none !important;
+        }
+      }
+
       /* A4 Print Stylesheet */
       @media print {
         @page {
@@ -878,7 +1095,7 @@
       <!-- =================================================================== -->
       <section
         id="view-scoring"
-        class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6"
+        class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6"
         aria-label="Official Ground Scoring"
       >
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -902,45 +1119,17 @@
 
         <!-- Event Picker Card -->
         <div id="tour-scoring-picker-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="flex-1">
-              <label
-                for="scoring-event-select"
-                class="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
-                Select Event to Score
-              </label>
-              <select
-                id="scoring-event-select"
-                class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm sm:text-base font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-              ></select>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-scoring-mode="individual"
-                id="btn-mode-individual"
-                class="min-h-[46px] px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-slate-900 text-white whitespace-nowrap"
-              >
-                Quick Winner Entry
-              </button>
-              <button
-                type="button"
-                data-scoring-mode="team"
-                id="btn-mode-team"
-                class="min-h-[46px] px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-              >
-                Live Match Board
-              </button>
-              <button
-                type="button"
-                data-scoring-mode="cricket"
-                id="btn-mode-cricket"
-                class="min-h-[46px] px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-              >
-                Live Cricket Board
-              </button>
-            </div>
+          <div>
+            <label
+              for="scoring-event-select"
+              class="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
+              Select Event to Score
+            </label>
+            <select
+              id="scoring-event-select"
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm sm:text-base font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            ></select>
           </div>
 
           <!-- Quick-Tap Event Pills -->
@@ -950,8 +1139,11 @@
           </div>
         </div>
 
-        <!-- MODE A: QUICK WINNER ENTRY (INDIVIDUAL / ATHLETICS) -->
-        <div id="scoring-individual-panel" class="space-y-5">
+        <!-- Responsive 2-Column Split: Scoring Boards (Left) + Sticky Live Tabulation & Group Standings (Right) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-7 space-y-5 min-w-0">
+            <!-- MODE A: QUICK WINNER ENTRY (INDIVIDUAL / ATHLETICS) -->
+            <div id="scoring-individual-panel" class="space-y-5">
           <!-- Built-in Digital Stopwatch (Shown ONLY for timed track races) -->
           <div id="track-stopwatch-bar" class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1087,7 +1279,7 @@
             id="form-individual-winners"
             class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-5"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 id="individual-podium-title" class="text-lg font-bold text-slate-900">Podium Winners</h3>
                 <span
@@ -1103,9 +1295,18 @@
                   Field Event · Distance / Height (m)
                 </span>
               </div>
-              <span id="individual-points-hint" class="text-xs font-mono text-slate-500">
-                Points: 1st = 5 · 2nd = 3 · 3rd = 1
-              </span>
+              <div class="flex flex-wrap items-center gap-3">
+                <span id="individual-points-hint" class="text-xs font-mono text-slate-500">
+                  Points: 1st = 5 · 2nd = 3 · 3rd = 1
+                </span>
+                <button
+                  type="button"
+                  id="btn-podium-return-live-board"
+                  class="hidden text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 decoration-slate-300 hover:decoration-slate-600 transition-colors py-0.5 cursor-pointer"
+                >
+                  ← Back to Live Match Scoreboard
+                </button>
+              </div>
             </div>
 
             <div id="individual-error" role="alert" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-800"></div>
@@ -1146,11 +1347,20 @@
         <!-- MODE B: LIVE MATCH SCOREBOARD (TEAM GAMES) -->
         <div id="scoring-team-panel" class="hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-6">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">Live Match Scoreboard</h3>
-              <p class="text-xs sm:text-sm text-slate-500">
-                Live clock, goals, cards, and score taps sync straight to Home &amp; TV Display
-              </p>
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Live Match Scoreboard</h3>
+                <p class="text-xs sm:text-sm text-slate-500">
+                  Live clock, goals, cards, and score taps sync straight to Home &amp; TV Display
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-team-switch-quick-entry"
+                class="text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 decoration-slate-300 hover:decoration-slate-600 transition-colors py-1 shrink-0 cursor-pointer"
+              >
+                Switch to Quick Winner Entry
+              </button>
             </div>
 
             <!-- Continuous Live Match Clock, Match Duration, Phase & Injury Time Bar -->
@@ -1546,12 +1756,19 @@
         <!-- MODE C: LIVE CRICKET SCOREBOARD -->
         <div id="scoring-cricket-panel" class="hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
                 <h3 class="text-lg font-bold text-slate-900">Live Cricket Scoreboard</h3>
                 <p class="text-xs sm:text-sm text-slate-500">
                   Update runs, wickets, and overs — syncs live to Public Home and TV Display
                 </p>
+                <button
+                  type="button"
+                  id="btn-cricket-switch-quick-entry"
+                  class="inline-block text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 decoration-slate-300 hover:decoration-slate-600 transition-colors pt-0.5 cursor-pointer"
+                >
+                  Switch to Quick Winner Entry
+                </button>
               </div>
               <div class="w-full sm:w-64">
                 <label for="cricket-period-input" class="block text-xs font-semibold text-slate-600 mb-1">
@@ -1719,6 +1936,55 @@
               </div>
             </div>
           </div>
+        </div>
+          </div>
+
+          <!-- LIVE TABULATION & GROUP STANDINGS TABLE (UPDATES SMOOTHLY ON SUBMIT) -->
+          <aside
+            id="scoring-live-standings-section"
+            aria-labelledby="heading-live-tabulation"
+            class="xl:col-span-5 xl:sticky xl:top-32 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 min-w-0"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 id="heading-live-tabulation" class="text-base font-bold text-slate-900">
+                  Live Tabulation &amp; Group Standings
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Ranks and points update smoothly as scores are submitted
+                </p>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Live tabulation view"
+                class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  data-live-tabulation-tab="houses"
+                  aria-selected="true"
+                  class="live-tabulation-tab min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-colors whitespace-nowrap"
+                >
+                  Group Standings
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  data-live-tabulation-tab="athletes"
+                  aria-selected="false"
+                  class="live-tabulation-tab min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
+                >
+                  Top Athletes
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="scoring-live-tabulation-wrap"
+              class="rounded-xl border border-slate-200 overflow-x-auto max-h-[28rem] overflow-y-auto"
+            ></div>
+          </aside>
         </div>
       </section>
 
@@ -3519,6 +3785,13 @@
         return resolveEffectiveEventType(ev) === 'cricket';
       }
 
+      function resolveAutoScoringMode(ev) {
+        const effective = resolveEffectiveEventType(ev);
+        if (effective === 'cricket') return 'cricket';
+        if (effective === 'team') return 'team';
+        return 'individual';
+      }
+
       function isFieldEvent(ev) {
         if (!ev) return false;
         const effective = resolveEffectiveEventType(ev);
@@ -4030,6 +4303,261 @@
         });
 
         return sorted.map((h, i) => ({ ...h, rank: i + 1 }));
+      }
+
+      function getAthleteStandingKey(athlete) {
+        const chest = String(athlete?.chestNo || '').trim().toLowerCase();
+        if (chest) return `chest:${chest}`;
+        const name = String(athlete?.name || '').trim().toLowerCase();
+        const house = String(athlete?.house || '').trim().toLowerCase();
+        return `name:${name}:${house}`;
+      }
+
+      function computeStandingsDiff(prevRows, nextRows) {
+        const result = {};
+        const hasPrev = Array.isArray(prevRows) && prevRows.length > 0;
+        const prevMap = new Map();
+        if (hasPrev) {
+          for (const row of prevRows) {
+            prevMap.set(row.id, row);
+          }
+        }
+
+        for (const row of nextRows) {
+          if (!hasPrev) {
+            result[row.id] = {
+              id: row.id,
+              prevRank: null,
+              nextRank: row.rank,
+              rankDelta: 0,
+              prevPoints: row.points,
+              nextPoints: row.points,
+              pointsDelta: 0,
+              goldDelta: 0,
+              silverDelta: 0,
+              bronzeDelta: 0,
+              changed: false,
+            };
+            continue;
+          }
+
+          const prev = prevMap.get(row.id);
+          if (!prev) {
+            result[row.id] = {
+              id: row.id,
+              prevRank: null,
+              nextRank: row.rank,
+              rankDelta: 0,
+              prevPoints: 0,
+              nextPoints: row.points,
+              pointsDelta: row.points,
+              goldDelta: row.gold,
+              silverDelta: row.silver,
+              bronzeDelta: row.bronze,
+              changed: row.points > 0 || row.gold > 0 || row.silver > 0 || row.bronze > 0,
+            };
+            continue;
+          }
+
+          const rankDelta = prev.rank - row.rank;
+          const pointsDelta = row.points - prev.points;
+          const goldDelta = row.gold - prev.gold;
+          const silverDelta = row.silver - prev.silver;
+          const bronzeDelta = row.bronze - prev.bronze;
+          const changed =
+            rankDelta !== 0 ||
+            pointsDelta !== 0 ||
+            goldDelta !== 0 ||
+            silverDelta !== 0 ||
+            bronzeDelta !== 0;
+
+          result[row.id] = {
+            id: row.id,
+            prevRank: prev.rank,
+            nextRank: row.rank,
+            rankDelta,
+            prevPoints: prev.points,
+            nextPoints: row.points,
+            pointsDelta,
+            goldDelta,
+            silverDelta,
+            bronzeDelta,
+            changed,
+          };
+        }
+
+        return result;
+      }
+
+      // Smooth Motion & FLIP Transition State
+      let prevHouseStandingsBySurface = { home: null, scoring: null, tv: null };
+      let prevHouseBarWidthsBySurface = { scoring: {}, tv: {} };
+      let prevAthleteStandingsBySurface = { home: null, scoring: null };
+      let activeLiveTabulationTab = 'houses';
+      let lastSubmittedEventId = '';
+      let lastSubmittedAtTs = 0;
+      const numberAnimFrames = new WeakMap();
+
+      function resetStandingsAnimationCache() {
+        prevHouseStandingsBySurface = { home: null, scoring: null, tv: null };
+        prevHouseBarWidthsBySurface = { scoring: {}, tv: {} };
+        prevAthleteStandingsBySurface = { home: null, scoring: null };
+        lastSubmittedEventId = '';
+        lastSubmittedAtTs = 0;
+      }
+
+      function prefersReducedMotion() {
+        return (
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+      }
+
+      function animateNumberCounter(el, fromVal, toVal, durationMs = 460) {
+        if (!el) return;
+        const startVal = Number(fromVal);
+        const endVal = Number(toVal);
+        const prevFrame = numberAnimFrames.get(el);
+        if (prevFrame) cancelAnimationFrame(prevFrame);
+
+        if (
+          prefersReducedMotion() ||
+          !Number.isFinite(startVal) ||
+          !Number.isFinite(endVal) ||
+          startVal === endVal
+        ) {
+          el.textContent = String(Number.isFinite(endVal) ? endVal : toVal);
+          return;
+        }
+
+        const startTime = performance.now();
+        el.textContent = String(Math.round(startVal));
+        const step = (now) => {
+          const progress = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(startVal + (endVal - startVal) * eased);
+          el.textContent = String(current);
+          if (progress < 1) {
+            const rafId = requestAnimationFrame(step);
+            numberAnimFrames.set(el, rafId);
+          } else {
+            el.textContent = String(endVal);
+            numberAnimFrames.delete(el);
+          }
+        };
+        const rafId = requestAnimationFrame(step);
+        numberAnimFrames.set(el, rafId);
+      }
+
+      function animateFlipContainer(container, itemSelector, keyAttr, mutateDomFn) {
+        if (!container) return;
+        const reduced = prefersReducedMotion();
+        const firstRects = new Map();
+
+        if (!reduced) {
+          container.querySelectorAll(itemSelector).forEach((el) => {
+            const key = el.getAttribute(keyAttr);
+            if (!key) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 || rect.height > 0) {
+              firstRects.set(key, rect);
+            }
+          });
+        }
+
+        mutateDomFn();
+
+        if (reduced || firstRects.size === 0) return;
+
+        const movedNodes = [];
+        container.querySelectorAll(itemSelector).forEach((el) => {
+          const key = el.getAttribute(keyAttr);
+          if (!key || !firstRects.has(key)) return;
+          const prevRect = firstRects.get(key);
+          const nextRect = el.getBoundingClientRect();
+          if (nextRect.width === 0 && nextRect.height === 0) return;
+          const dx = prevRect.left - nextRect.left;
+          const dy = prevRect.top - nextRect.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transition = 'none';
+            el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+            el.style.willChange = 'transform';
+            movedNodes.push(el);
+          }
+        });
+
+        if (movedNodes.length === 0) return;
+
+        // Force reflow so the inverted starting position registers
+        container.getBoundingClientRect();
+
+        requestAnimationFrame(() => {
+          movedNodes.forEach((el) => {
+            el.style.transition = 'transform 440ms cubic-bezier(0.22, 1, 0.36, 1)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+            const cleanup = () => {
+              el.style.transition = '';
+              el.style.transform = '';
+              el.style.willChange = '';
+            };
+            el.addEventListener('transitionend', cleanup, { once: true });
+            setTimeout(cleanup, 520);
+          });
+        });
+      }
+
+      function triggerPodiumRowReactiveEffect(place, kind = 'populated', staggerMs = 0) {
+        const row = document.getElementById(`podium-row-${place}`);
+        if (!row) return;
+        const reduced = prefersReducedMotion();
+        const badge = document.getElementById(`podium-saved-badge-${place}`);
+
+        row.classList.remove('podium-row-populated', 'podium-row-submitted');
+        if (!reduced) {
+          void row.offsetWidth;
+          if (kind === 'submitted') {
+            row.style.setProperty('--podium-stagger', `${staggerMs}ms`);
+            row.classList.add('podium-row-submitted');
+          } else {
+            row.classList.add('podium-row-populated');
+          }
+        }
+
+        if (kind === 'submitted' && badge) {
+          badge.classList.remove('hidden', 'podium-saved-active');
+          badge.style.setProperty('--podium-stagger', `${staggerMs}ms`);
+          void badge.offsetWidth;
+          badge.classList.add('podium-saved-active');
+          clearTimeout(badge._hideTimer);
+          badge._hideTimer = setTimeout(() => {
+            badge.classList.add('hidden');
+            badge.classList.remove('podium-saved-active');
+          }, 2500 + staggerMs);
+        }
+      }
+
+      function triggerPodiumRowsSubmittedAnimation(places = [1, 2, 3]) {
+        const ordered = Array.from(new Set(places)).filter((p) => p >= 1 && p <= 3).sort((a, b) => a - b);
+        ordered.forEach((place, idx) => {
+          triggerPodiumRowReactiveEffect(place, 'submitted', idx * 80);
+        });
+      }
+
+      function formatRankDeltaHtml(rankDelta) {
+        if (!rankDelta) return '';
+        if (rankDelta > 0) {
+          return `<span class="standings-delta-cue font-mono text-[11px] font-bold text-emerald-600 ml-1" title="Moved up ${rankDelta}">▲${rankDelta}</span>`;
+        }
+        return `<span class="standings-delta-cue font-mono text-[11px] font-bold text-rose-500 ml-1" title="Moved down ${Math.abs(rankDelta)}">▼${Math.abs(rankDelta)}</span>`;
+      }
+
+      function formatPointsDeltaHtml(pointsDelta) {
+        if (!pointsDelta) return '';
+        if (pointsDelta > 0) {
+          return `<span class="standings-delta-cue font-mono text-[11px] font-bold text-emerald-600 ml-1">+${pointsDelta}</span>`;
+        }
+        return `<span class="standings-delta-cue font-mono text-[11px] font-bold text-rose-500 ml-1">${pointsDelta}</span>`;
       }
 
       function computeHousePointBreakdown(state, houseId) {
@@ -5191,7 +5719,9 @@
 
         if (triggerCelebration && appState.lastPublishedAt > lastSeenPublishedAt) {
           lastSeenPublishedAt = appState.lastPublishedAt;
-          showWinnerCelebration();
+          if (currentView !== 'scoring') {
+            showWinnerCelebration();
+          }
         }
 
         renderAll();
@@ -5438,6 +5968,7 @@
 
         errEl.classList.add('hidden');
         activeSchoolCode = code;
+        resetStandingsAnimationCache();
         localStorage.setItem(LAST_CODE_STORAGE_KEY, code);
 
         // Detach previous school snapshot listener
@@ -5531,7 +6062,9 @@
         if (activeSchoolCode) saveSchoolLocal(activeSchoolCode, appState);
         if (shouldCelebrate) {
           lastSeenPublishedAt = enriched.lastPublishedAt;
-          showWinnerCelebration();
+          if (currentView !== 'scoring') {
+            showWinnerCelebration();
+          }
         }
         renderAll();
         checkTvGoalsAndUpdateSnapshot(prevEvents);
@@ -5613,6 +6146,7 @@
 
         if (view === 'scoring') {
           syncScoringSelector();
+          renderScoringLiveTabulation();
         } else if (view === 'admin') {
           populateAdminForms();
         } else if (view === 'tv') {
@@ -5955,6 +6489,8 @@
           `${appState.events.length} Events · ${finishedCount} Completed`;
 
         const topPoints = standings[0]?.points || 0;
+        const diffMap = computeStandingsDiff(prevHouseStandingsBySurface.home, standings);
+        const isVisible = currentView === 'home';
 
         const placeBadgeLabel = (place) => (place === 1 ? '1st' : place === 2 ? '2nd' : '3rd');
         const placePillStyle = (place) =>
@@ -5964,139 +6500,213 @@
               ? 'bg-slate-200 text-slate-800'
               : 'bg-orange-100 text-orange-900';
 
-        grid.innerHTML = standings
-          .map((h) => {
-            const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
-            const isLeader = h.rank === 1 && topPoints > 0;
-            const isExpanded = expandedHouseIds.has(h.id);
-            const breakdown = computeHousePointBreakdown(appState, h.id);
-            const eventCountLabel =
-              breakdown.length === 0
-                ? '0 events'
-                : `${breakdown.length} ${breakdown.length === 1 ? 'event' : 'events'}`;
+        const renderCardsHtml = () => {
+          grid.innerHTML = standings
+            .map((h) => {
+              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const isLeader = h.rank === 1 && topPoints > 0;
+              const isExpanded = expandedHouseIds.has(h.id);
+              const breakdown = computeHousePointBreakdown(appState, h.id);
+              const delta = diffMap[h.id] || {
+                changed: false,
+                rankDelta: 0,
+                pointsDelta: 0,
+                prevPoints: h.points,
+              };
+              const eventCountLabel =
+                breakdown.length === 0
+                  ? '0 events'
+                  : `${breakdown.length} ${breakdown.length === 1 ? 'event' : 'events'}`;
 
-            const breakdownRowsHtml =
-              breakdown.length === 0
-                ? `
-                  <p class="text-xs text-slate-500 py-2.5 px-3 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                    No completed event points yet.
-                  </p>
-                `
-                : `
-                  <div class="space-y-2 max-h-[22rem] overflow-y-auto pr-0.5">
-                    ${breakdown
-                      .map((ev) => {
-                        const barWidth = Math.max(8, ev.sharePct || 0);
-                        const entriesHtml = ev.entries
-                          .map((entry) => {
-                            const who = entry.name
-                              ? `${entry.chestNo ? `#${escapeHtml(entry.chestNo)} ` : ''}${escapeHtml(entry.name)}`
-                              : escapeHtml(h.name);
-                            return `
-                              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                  <span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${placePillStyle(entry.place)}">${placeBadgeLabel(entry.place)}</span>
-                                  <span class="truncate">${who}${entry.metric ? ` · <span class="font-mono text-slate-500">${escapeHtml(entry.metric)}</span>` : ''}</span>
+              const breakdownRowsHtml =
+                breakdown.length === 0
+                  ? `
+                    <p class="text-xs text-slate-500 py-2.5 px-3 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                      No completed event points yet.
+                    </p>
+                  `
+                  : `
+                    <div class="space-y-2 max-h-[22rem] overflow-y-auto pr-0.5">
+                      ${breakdown
+                        .map((ev) => {
+                          const barWidth = Math.max(8, ev.sharePct || 0);
+                          const entriesHtml = ev.entries
+                            .map((entry) => {
+                              const who = entry.name
+                                ? `${entry.chestNo ? `#${escapeHtml(entry.chestNo)} ` : ''}${escapeHtml(entry.name)}`
+                                : escapeHtml(h.name);
+                              return `
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                  <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${placePillStyle(entry.place)}">${placeBadgeLabel(entry.place)}</span>
+                                    <span class="truncate">${who}${entry.metric ? ` · <span class="font-mono text-slate-500">${escapeHtml(entry.metric)}</span>` : ''}</span>
+                                  </div>
+                                  <span class="font-mono font-semibold text-slate-500 shrink-0 tabular-nums">+${entry.points}</span>
                                 </div>
-                                <span class="font-mono font-semibold text-slate-500 shrink-0 tabular-nums">+${entry.points}</span>
-                              </div>
-                            `;
-                          })
-                          .join('');
+                              `;
+                            })
+                            .join('');
 
-                        return `
-                          <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
-                            <div class="flex items-start justify-between gap-2">
-                              <div class="min-w-0">
-                                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ev.eventName)}</div>
-                                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(ev.category)} · ${getEventTypeLabel(ev)}</div>
+                          return `
+                            <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                              <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                  <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ev.eventName)}</div>
+                                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(ev.category)} · ${getEventTypeLabel(ev)}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                  <span class="font-mono text-xs font-extrabold text-slate-900 tabular-nums">+${ev.points} ${ev.points === 1 ? 'pt' : 'pts'}</span>
+                                  <div class="font-mono text-[10px] text-slate-500 tabular-nums">${ev.sharePct}%</div>
+                                </div>
                               </div>
-                              <div class="text-right shrink-0">
-                                <span class="font-mono text-xs font-extrabold text-slate-900 tabular-nums">+${ev.points} ${ev.points === 1 ? 'pt' : 'pts'}</span>
-                                <div class="font-mono text-[10px] text-slate-500 tabular-nums">${ev.sharePct}%</div>
+                              <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="h-full ${theme.bar} standings-bar-fill rounded-full" style="width: ${barWidth}%"></div>
+                              </div>
+                              <div class="space-y-1 pt-0.5">
+                                ${entriesHtml}
                               </div>
                             </div>
-                            <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
-                              <div class="h-full ${theme.bar} rounded-full" style="width: ${barWidth}%"></div>
-                            </div>
-                            <div class="space-y-1 pt-0.5">
-                              ${entriesHtml}
-                            </div>
-                          </div>
-                        `;
-                      })
-                      .join('')}
-                  </div>
-                `;
-
-            return `
-              <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
-                <div class="h-2 w-full ${theme.bar}"></div>
-                <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-semibold text-slate-500">Rank #${h.rank}</div>
-                      <h3 class="text-lg font-bold text-slate-900 mt-0.5 flex items-center gap-1.5">
-                        <span>${escapeHtml(h.name)}</span>
-                        ${isLeader ? '<span title="Leading House" aria-label="Leading House">👑</span>' : ''}
-                      </h3>
+                          `;
+                        })
+                        .join('')}
                     </div>
-                    <div class="text-right">
-                      <div class="font-mono text-3xl font-extrabold tabular-nums text-slate-900 leading-none">
-                        ${h.points}
+                  `;
+
+              return `
+                <article
+                  data-house-card="${h.id}"
+                  class="standings-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col${delta.changed ? ' standings-card-updated' : ''}"
+                >
+                  <div class="h-2 w-full ${theme.bar}"></div>
+                  <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-semibold text-slate-500 flex items-center">
+                          <span>Rank #${h.rank}</span>${formatRankDeltaHtml(delta.rankDelta)}
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5 flex items-center gap-1.5">
+                          <span>${escapeHtml(h.name)}</span>
+                          ${isLeader ? '<span title="Leading House" aria-label="Leading House">👑</span>' : ''}
+                        </h3>
                       </div>
-                      <div class="text-[11px] font-medium text-slate-500 mt-1">Points</div>
+                      <div class="text-right">
+                        <div class="flex items-baseline justify-end gap-1">
+                          <span
+                            data-house-points="${h.id}"
+                            class="font-mono text-3xl font-extrabold tabular-nums text-slate-900 leading-none${delta.pointsDelta !== 0 ? ' standings-points-bump' : ''}"
+                          >
+                            ${h.points}
+                          </span>
+                        </div>
+                        <div class="text-[11px] font-medium text-slate-500 mt-1">
+                          Points${formatPointsDeltaHtml(delta.pointsDelta)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                      <div class="rounded-lg bg-amber-50/80 py-1.5 px-2">
+                        <div class="text-[11px] font-semibold text-amber-800">Gold</div>
+                        <div data-house-gold="${h.id}" class="font-mono text-sm font-bold tabular-nums text-amber-950">${h.gold}</div>
+                      </div>
+                      <div class="rounded-lg bg-slate-100 py-1.5 px-2">
+                        <div class="text-[11px] font-semibold text-slate-600">Silver</div>
+                        <div data-house-silver="${h.id}" class="font-mono text-sm font-bold tabular-nums text-slate-900">${h.silver}</div>
+                      </div>
+                      <div class="rounded-lg bg-orange-50/80 py-1.5 px-2">
+                        <div class="text-[11px] font-semibold text-orange-800">Bronze</div>
+                        <div data-house-bronze="${h.id}" class="font-mono text-sm font-bold tabular-nums text-orange-950">${h.bronze}</div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-toggle-house="${h.id}"
+                      aria-expanded="${isExpanded ? 'true' : 'false'}"
+                      aria-controls="house-breakdown-${h.id}"
+                      aria-label="Toggle event breakdown for ${escapeHtml(h.name)}"
+                      class="w-full min-h-[38px] px-3 py-2 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <span class="inline-flex items-center gap-1.5 min-w-0">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true"></i>
+                        <span class="truncate">${isExpanded ? 'Hide Breakdown' : 'Event Breakdown'}</span>
+                      </span>
+                      <span class="inline-flex items-center gap-1.5 shrink-0">
+                        <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums">${eventCountLabel}</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" aria-hidden="true"></i>
+                      </span>
+                    </button>
+
+                    <div
+                      id="house-breakdown-${h.id}"
+                      class="${isExpanded ? '' : 'hidden '}pt-2.5 border-t border-slate-100 space-y-2"
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top Contributors</span>
+                        <span class="font-mono text-[11px] font-semibold text-slate-500 tabular-nums">${h.points} pts total</span>
+                      </div>
+                      ${breakdownRowsHtml}
                     </div>
                   </div>
+                </article>
+              `;
+            })
+            .join('');
+        };
 
-                  <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-lg bg-amber-50/80 py-1.5 px-2">
-                      <div class="text-[11px] font-semibold text-amber-800">Gold</div>
-                      <div class="font-mono text-sm font-bold tabular-nums text-amber-950">${h.gold}</div>
-                    </div>
-                    <div class="rounded-lg bg-slate-100 py-1.5 px-2">
-                      <div class="text-[11px] font-semibold text-slate-600">Silver</div>
-                      <div class="font-mono text-sm font-bold tabular-nums text-slate-900">${h.silver}</div>
-                    </div>
-                    <div class="rounded-lg bg-orange-50/80 py-1.5 px-2">
-                      <div class="text-[11px] font-semibold text-orange-800">Bronze</div>
-                      <div class="font-mono text-sm font-bold tabular-nums text-orange-950">${h.bronze}</div>
-                    </div>
-                  </div>
+        if (isVisible) {
+          animateFlipContainer(grid, '[data-house-card]', 'data-house-card', renderCardsHtml);
+        } else {
+          renderCardsHtml();
+        }
 
-                  <button
-                    type="button"
-                    data-toggle-house="${h.id}"
-                    aria-expanded="${isExpanded ? 'true' : 'false'}"
-                    aria-controls="house-breakdown-${h.id}"
-                    aria-label="Toggle event breakdown for ${escapeHtml(h.name)}"
-                    class="w-full min-h-[38px] px-3 py-2 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-between gap-2 transition-colors"
-                  >
-                    <span class="inline-flex items-center gap-1.5 min-w-0">
-                      <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true"></i>
-                      <span class="truncate">${isExpanded ? 'Hide Breakdown' : 'Event Breakdown'}</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 shrink-0">
-                      <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums">${eventCountLabel}</span>
-                      <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" aria-hidden="true"></i>
-                    </span>
-                  </button>
+        if (isVisible) {
+          standings.forEach((h) => {
+            const delta = diffMap[h.id];
+            if (!delta || !delta.changed) return;
+            if (delta.pointsDelta !== 0) {
+              animateNumberCounter(
+                grid.querySelector(`[data-house-points="${h.id}"]`),
+                delta.prevPoints,
+                h.points,
+                480
+              );
+            }
+            if (delta.goldDelta !== 0) {
+              animateNumberCounter(
+                grid.querySelector(`[data-house-gold="${h.id}"]`),
+                h.gold - delta.goldDelta,
+                h.gold,
+                380
+              );
+            }
+            if (delta.silverDelta !== 0) {
+              animateNumberCounter(
+                grid.querySelector(`[data-house-silver="${h.id}"]`),
+                h.silver - delta.silverDelta,
+                h.silver,
+                380
+              );
+            }
+            if (delta.bronzeDelta !== 0) {
+              animateNumberCounter(
+                grid.querySelector(`[data-house-bronze="${h.id}"]`),
+                h.bronze - delta.bronzeDelta,
+                h.bronze,
+                380
+              );
+            }
+          });
+        }
 
-                  <div
-                    id="house-breakdown-${h.id}"
-                    class="${isExpanded ? '' : 'hidden '}pt-2.5 border-t border-slate-100 space-y-2"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top Contributors</span>
-                      <span class="font-mono text-[11px] font-semibold text-slate-500 tabular-nums">${h.points} pts total</span>
-                    </div>
-                    ${breakdownRowsHtml}
-                  </div>
-                </div>
-              </article>
-            `;
-          })
-          .join('');
+        prevHouseStandingsBySurface.home = standings.map((h) => ({
+          id: h.id,
+          rank: h.rank,
+          points: h.points,
+          gold: h.gold,
+          silver: h.silver,
+          bronze: h.bronze,
+        }));
       }
 
       function renderEventsAndAthletes() {
@@ -6247,10 +6857,12 @@
               `;
             } else if (ev.status === 'FINISHED' && ev.winners && ev.winners.length > 0) {
               const isGroupOrMatch = effectiveType !== 'individual';
+              const isJustSubmitted =
+                ev.id === lastSubmittedEventId && Date.now() - lastSubmittedAtTs < 8000;
               const rows = ev.winners
                 .slice()
                 .sort((a, b) => a.place - b.place)
-                .map((w) => {
+                .map((w, idx) => {
                   const hName = appState.houses[w.house]?.name || w.house || '—';
                   const theme = HOUSE_THEME[w.house] || HOUSE_THEME.red;
                   const medalLabel = w.place === 1 ? '1st' : w.place === 2 ? '2nd' : '3rd';
@@ -6260,10 +6872,12 @@
                       : w.place === 2
                         ? 'text-slate-600 font-bold'
                         : 'text-orange-700 font-bold';
+                  const rowAnimClass = isJustSubmitted ? ' podium-result-row-enter standings-row-updated' : '';
+                  const rowStaggerStyle = isJustSubmitted ? ` style="--row-stagger: ${idx * 65}ms"` : '';
                   if (isGroupOrMatch) {
                     const displayHouse = hName;
                     return `
-                      <div class="flex items-center justify-between gap-2 py-1.5 text-xs sm:text-sm">
+                      <div class="podium-result-row flex items-center justify-between gap-2 py-1.5 text-xs sm:text-sm${rowAnimClass}"${rowStaggerStyle}>
                         <div class="flex items-center gap-2 min-w-0">
                           <span class="font-mono w-7 shrink-0 ${medalTone}">${medalLabel}</span>
                           <span class="inline-block w-2 h-2 rounded-full ${theme.bar} shrink-0"></span>
@@ -6276,7 +6890,7 @@
                     `;
                   }
                   return `
-                    <div class="flex items-center justify-between gap-2 py-1.5 text-xs sm:text-sm">
+                    <div class="podium-result-row flex items-center justify-between gap-2 py-1.5 text-xs sm:text-sm${rowAnimClass}"${rowStaggerStyle}>
                       <div class="flex items-center gap-2 min-w-0">
                         <span class="font-mono w-7 shrink-0 ${medalTone}">${medalLabel}</span>
                         <span class="font-semibold text-slate-900 truncate">
@@ -6358,46 +6972,362 @@
           return;
         }
 
-        wrap.innerHTML = `
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                <th class="py-3 px-4">Rank</th>
-                <th class="py-3 px-4">Chest No.</th>
-                <th class="py-3 px-4">Athlete</th>
-                <th class="py-3 px-4">House</th>
-                <th class="py-3 px-4 text-right">G / S / B</th>
-                <th class="py-3 px-4 text-right">Points</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-sm">
-              ${athletes
-                .map((a, idx) => {
-                  const hName = appState.houses[a.house]?.name || a.house;
-                  const theme = HOUSE_THEME[a.house] || HOUSE_THEME.red;
-                  return `
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="py-3 px-4 font-mono font-bold text-slate-700">#${idx + 1}</td>
-                      <td class="py-3 px-4 font-mono text-slate-500">${a.chestNo ? escapeHtml(a.chestNo) : '—'}</td>
-                      <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.name)}</td>
-                      <td class="py-3 px-4">
-                        <span class="px-2 py-0.5 rounded-md border text-xs font-semibold ${theme.badge}">
-                          ${escapeHtml(hName)}
-                        </span>
-                      </td>
-                      <td class="py-3 px-4 text-right font-mono text-xs text-slate-600 tabular-nums">
-                        ${a.gold} / ${a.silver} / ${a.bronze}
-                      </td>
-                      <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums">
-                        ${a.points}
-                      </td>
-                    </tr>
-                  `;
-                })
-                .join('')}
-            </tbody>
-          </table>
-        `;
+        const snapshotRows = athletes.map((a, idx) => ({
+          id: getAthleteStandingKey(a),
+          rank: idx + 1,
+          points: a.points,
+          gold: a.gold,
+          silver: a.silver,
+          bronze: a.bronze,
+        }));
+        const diffMap = computeStandingsDiff(prevAthleteStandingsBySurface.home, snapshotRows);
+        const isVisible = currentView === 'home' && activeFilterTab === 'athletes';
+
+        const renderRowsHtml = () =>
+          athletes
+            .map((a, idx) => {
+              const key = getAthleteStandingKey(a);
+              const hName = appState.houses[a.house]?.name || a.house;
+              const theme = HOUSE_THEME[a.house] || HOUSE_THEME.red;
+              const delta = diffMap[key] || {
+                changed: false,
+                rankDelta: 0,
+                pointsDelta: 0,
+                prevPoints: a.points,
+              };
+              return `
+                <tr
+                  data-athlete-key="${escapeHtml(key)}"
+                  class="standings-table-row hover:bg-slate-50/70${delta.changed ? ' standings-row-updated' : ''}"
+                >
+                  <td class="py-3 px-4 font-mono font-bold text-slate-700 whitespace-nowrap">
+                    #${idx + 1}${formatRankDeltaHtml(delta.rankDelta)}
+                  </td>
+                  <td class="py-3 px-4 font-mono text-slate-500">${a.chestNo ? escapeHtml(a.chestNo) : '—'}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.name)}</td>
+                  <td class="py-3 px-4">
+                    <span class="px-2 py-0.5 rounded-md border text-xs font-semibold ${theme.badge}">
+                      ${escapeHtml(hName)}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-right font-mono text-xs text-slate-600 tabular-nums">
+                    ${a.gold} / ${a.silver} / ${a.bronze}
+                  </td>
+                  <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                    <span
+                      data-athlete-points="${escapeHtml(key)}"
+                      class="${delta.pointsDelta !== 0 ? 'standings-points-bump' : ''}"
+                    >${a.points}</span>${formatPointsDeltaHtml(delta.pointsDelta)}
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+
+        let tbody = wrap.querySelector('tbody[data-athletes-tbody="home"]');
+        if (!tbody) {
+          wrap.innerHTML = `
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                  <th class="py-3 px-4">Rank</th>
+                  <th class="py-3 px-4">Chest No.</th>
+                  <th class="py-3 px-4">Athlete</th>
+                  <th class="py-3 px-4">House</th>
+                  <th class="py-3 px-4 text-right">G / S / B</th>
+                  <th class="py-3 px-4 text-right">Points</th>
+                </tr>
+              </thead>
+              <tbody data-athletes-tbody="home" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          `;
+          tbody = wrap.querySelector('tbody[data-athletes-tbody="home"]');
+        }
+
+        if (isVisible) {
+          animateFlipContainer(tbody, 'tr[data-athlete-key]', 'data-athlete-key', () => {
+            tbody.innerHTML = renderRowsHtml();
+          });
+          athletes.forEach((a) => {
+            const key = getAthleteStandingKey(a);
+            const delta = diffMap[key];
+            if (delta && delta.pointsDelta !== 0) {
+              const ptsEl = tbody.querySelector(`[data-athlete-points="${CSS.escape(key)}"]`);
+              animateNumberCounter(ptsEl, delta.prevPoints, a.points, 460);
+            }
+          });
+        } else {
+          tbody.innerHTML = renderRowsHtml();
+        }
+
+        prevAthleteStandingsBySurface.home = snapshotRows;
+      }
+
+      function renderScoringLiveTabulation() {
+        const wrap = document.getElementById('scoring-live-tabulation-wrap');
+        if (!wrap) return;
+
+        document.querySelectorAll('.live-tabulation-tab').forEach((btn) => {
+          const isActive = btn.dataset.liveTabulationTab === activeLiveTabulationTab;
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'live-tabulation-tab min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-colors whitespace-nowrap'
+            : 'live-tabulation-tab min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap';
+        });
+
+        const isVisible = currentView === 'scoring';
+
+        if (activeLiveTabulationTab === 'athletes') {
+          const athletes = computeTopAthletes(appState);
+          if (athletes.length === 0) {
+            wrap.innerHTML = `
+              <div class="p-6 text-center text-sm text-slate-500">
+                Publish individual event podium winners to see live athlete tabulation here.
+              </div>
+            `;
+            prevAthleteStandingsBySurface.scoring = [];
+            return;
+          }
+
+          const snapshotRows = athletes.map((a, idx) => ({
+            id: getAthleteStandingKey(a),
+            rank: idx + 1,
+            points: a.points,
+            gold: a.gold,
+            silver: a.silver,
+            bronze: a.bronze,
+          }));
+          const diffMap = computeStandingsDiff(prevAthleteStandingsBySurface.scoring, snapshotRows);
+
+          let tbody = wrap.querySelector('tbody[data-live-tabulation-body="athletes"]');
+          if (!tbody) {
+            wrap.innerHTML = `
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 z-10">
+                  <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
+                    <th class="py-2.5 px-2.5">Rank</th>
+                    <th class="py-2.5 px-2">Chest</th>
+                    <th class="py-2.5 px-2.5">Athlete</th>
+                    <th class="py-2.5 px-2">House</th>
+                    <th class="py-2.5 px-2 text-right whitespace-nowrap">G/S/B</th>
+                    <th class="py-2.5 px-2.5 text-right">Pts</th>
+                  </tr>
+                </thead>
+                <tbody data-live-tabulation-body="athletes" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+              </table>
+            `;
+            tbody = wrap.querySelector('tbody[data-live-tabulation-body="athletes"]');
+          }
+
+          const renderAthleteRows = () => {
+            tbody.innerHTML = athletes
+              .map((a, idx) => {
+                const key = getAthleteStandingKey(a);
+                const hName = appState.houses[a.house]?.name || a.house;
+                const shortHouse = hName.replace(/\s+House$/i, '');
+                const theme = HOUSE_THEME[a.house] || HOUSE_THEME.red;
+                const delta = diffMap[key] || {
+                  changed: false,
+                  rankDelta: 0,
+                  pointsDelta: 0,
+                  prevPoints: a.points,
+                };
+                return `
+                  <tr
+                    data-standing-key="${escapeHtml(key)}"
+                    class="standings-table-row hover:bg-slate-50/70${delta.changed ? ' standings-row-updated' : ''}"
+                  >
+                    <td class="py-2.5 px-2.5 font-mono font-bold text-slate-700 whitespace-nowrap">
+                      #${idx + 1}${formatRankDeltaHtml(delta.rankDelta)}
+                    </td>
+                    <td class="py-2.5 px-2 font-mono text-slate-500 whitespace-nowrap">${a.chestNo ? escapeHtml(a.chestNo) : '—'}</td>
+                    <td class="py-2.5 px-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(a.name)}</td>
+                    <td class="py-2.5 px-2 whitespace-nowrap">
+                      <span class="inline-block px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${theme.badge}">
+                        ${escapeHtml(shortHouse)}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                      ${a.gold}/${a.silver}/${a.bronze}
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                      <span
+                        data-tab-points="${escapeHtml(key)}"
+                        class="${delta.pointsDelta !== 0 ? 'standings-points-bump' : ''}"
+                      >${a.points}</span>${formatPointsDeltaHtml(delta.pointsDelta)}
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('');
+          };
+
+          if (isVisible) {
+            animateFlipContainer(tbody, 'tr[data-standing-key]', 'data-standing-key', renderAthleteRows);
+            athletes.forEach((a) => {
+              const key = getAthleteStandingKey(a);
+              const delta = diffMap[key];
+              if (delta && delta.pointsDelta !== 0) {
+                const ptsEl = tbody.querySelector(`[data-tab-points="${CSS.escape(key)}"]`);
+                animateNumberCounter(ptsEl, delta.prevPoints, a.points, 480);
+              }
+            });
+          } else {
+            renderAthleteRows();
+          }
+
+          prevAthleteStandingsBySurface.scoring = snapshotRows;
+          return;
+        }
+
+        // Group / House Standings Tab (default)
+        const standings = computeHouseStandings(appState);
+        const maxPts = Math.max(1, standings[0]?.points || 1);
+        const diffMap = computeStandingsDiff(prevHouseStandingsBySurface.scoring, standings);
+        const prevWidths = prevHouseBarWidthsBySurface.scoring || {};
+
+        let tbody = wrap.querySelector('tbody[data-live-tabulation-body="houses"]');
+        if (!tbody) {
+          wrap.innerHTML = `
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
+                  <th class="py-2.5 px-2.5">Rank</th>
+                  <th class="py-2.5 px-2.5">House</th>
+                  <th class="py-2.5 px-2 text-right" title="Gold">G</th>
+                  <th class="py-2.5 px-2 text-right" title="Silver">S</th>
+                  <th class="py-2.5 px-2 text-right" title="Bronze">B</th>
+                  <th class="py-2.5 px-2.5 text-right">Pts</th>
+                </tr>
+              </thead>
+              <tbody data-live-tabulation-body="houses" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          `;
+          tbody = wrap.querySelector('tbody[data-live-tabulation-body="houses"]');
+        }
+
+        const nextWidths = {};
+        const renderGroupRows = () => {
+          tbody.innerHTML = standings
+            .map((h) => {
+              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const isLeader = h.rank === 1 && h.points > 0;
+              const targetPct = h.points > 0 ? Math.max(8, Math.round((h.points / maxPts) * 100)) : 0;
+              nextWidths[h.id] = targetPct;
+              const startPct =
+                isVisible && !prefersReducedMotion() && typeof prevWidths[h.id] === 'number'
+                  ? prevWidths[h.id]
+                  : targetPct;
+              const delta = diffMap[h.id] || {
+                changed: false,
+                rankDelta: 0,
+                pointsDelta: 0,
+                prevPoints: h.points,
+                goldDelta: 0,
+                silverDelta: 0,
+                bronzeDelta: 0,
+              };
+              return `
+                <tr
+                  data-standing-key="${h.id}"
+                  class="standings-table-row hover:bg-slate-50/70${delta.changed ? ' standings-row-updated' : ''}"
+                >
+                  <td class="py-2.5 px-2.5 font-mono font-bold text-slate-700 whitespace-nowrap">
+                    #${h.rank}${formatRankDeltaHtml(delta.rankDelta)}
+                  </td>
+                  <td class="py-2.5 px-2.5 min-w-[130px]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full ${theme.bar} shrink-0" aria-hidden="true"></span>
+                      <span class="font-bold text-slate-900 truncate">${escapeHtml(h.name)}</span>
+                      ${isLeader ? '<span title="Leading House" aria-label="Leading House">👑</span>' : ''}
+                    </div>
+                    <div class="mt-1.5 h-1.5 w-full max-w-[170px] bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        data-tab-bar="${h.id}"
+                        data-target-width="${targetPct}"
+                        class="h-full ${theme.bar} standings-bar-fill rounded-full"
+                        style="width: ${startPct}%"
+                      ></div>
+                    </div>
+                  </td>
+                  <td class="py-2.5 px-2 text-right font-mono font-semibold text-amber-800 tabular-nums">
+                    <span data-tab-gold="${h.id}">${h.gold}</span>
+                  </td>
+                  <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-600 tabular-nums">
+                    <span data-tab-silver="${h.id}">${h.silver}</span>
+                  </td>
+                  <td class="py-2.5 px-2 text-right font-mono font-semibold text-orange-800 tabular-nums">
+                    <span data-tab-bronze="${h.id}">${h.bronze}</span>
+                  </td>
+                  <td class="py-2.5 px-2.5 text-right font-mono font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                    <span
+                      data-tab-points="${h.id}"
+                      class="text-sm sm:text-base${delta.pointsDelta !== 0 ? ' standings-points-bump' : ''}"
+                    >${h.points}</span>${formatPointsDeltaHtml(delta.pointsDelta)}
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+        };
+
+        if (isVisible) {
+          animateFlipContainer(tbody, 'tr[data-standing-key]', 'data-standing-key', renderGroupRows);
+          requestAnimationFrame(() => {
+            tbody.querySelectorAll('[data-tab-bar]').forEach((barEl) => {
+              const target = barEl.getAttribute('data-target-width');
+              if (target !== null) barEl.style.width = `${target}%`;
+            });
+          });
+          standings.forEach((h) => {
+            const delta = diffMap[h.id];
+            if (!delta || !delta.changed) return;
+            if (delta.pointsDelta !== 0) {
+              animateNumberCounter(
+                tbody.querySelector(`[data-tab-points="${h.id}"]`),
+                delta.prevPoints,
+                h.points,
+                480
+              );
+            }
+            if (delta.goldDelta !== 0) {
+              animateNumberCounter(
+                tbody.querySelector(`[data-tab-gold="${h.id}"]`),
+                h.gold - delta.goldDelta,
+                h.gold,
+                380
+              );
+            }
+            if (delta.silverDelta !== 0) {
+              animateNumberCounter(
+                tbody.querySelector(`[data-tab-silver="${h.id}"]`),
+                h.silver - delta.silverDelta,
+                h.silver,
+                380
+              );
+            }
+            if (delta.bronzeDelta !== 0) {
+              animateNumberCounter(
+                tbody.querySelector(`[data-tab-bronze="${h.id}"]`),
+                h.bronze - delta.bronzeDelta,
+                h.bronze,
+                380
+              );
+            }
+          });
+        } else {
+          renderGroupRows();
+        }
+
+        prevHouseStandingsBySurface.scoring = standings.map((h) => ({
+          id: h.id,
+          rank: h.rank,
+          points: h.points,
+          gold: h.gold,
+          silver: h.silver,
+          bronze: h.bronze,
+        }));
+        prevHouseBarWidthsBySurface.scoring = nextWidths;
       }
 
       // =======================================================================
@@ -6455,9 +7385,22 @@
         container.innerHTML = places
           .map(
             (p) => `
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 space-y-2.5">
+            <div
+              id="podium-row-${p.place}"
+              data-podium-row="${p.place}"
+              class="podium-winner-row rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 space-y-2.5"
+            >
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-md border text-xs font-bold ${p.badgeClass}">${p.title}</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md border text-xs font-bold ${p.badgeClass}">${p.title}</span>
+                  <span
+                    id="podium-saved-badge-${p.place}"
+                    class="hidden text-xs font-semibold text-emerald-700"
+                    aria-live="polite"
+                  >
+                    ✓ Published
+                  </span>
+                </div>
                 <span id="autofill-hint-${p.place}" class="text-xs font-medium text-emerald-700"></span>
               </div>
               <div
@@ -6536,6 +7479,7 @@
                 onApply: (val) => {
                   if (metricInput) metricInput.value = val;
                   syncPodiumMetricPickerButtons(ev);
+                  triggerPodiumRowReactiveEffect(place, 'populated');
                 },
               });
             }
@@ -6550,6 +7494,7 @@
           if (chestInput) {
             chestInput.value = chest;
             applyChestAutofill(place);
+            triggerPodiumRowReactiveEffect(Number(place), 'populated');
             const ev = appState.events.find((x) => x.id === selectedEventId);
             if (ev) renderIndividualPodiumParticipantChips(ev);
           }
@@ -6580,6 +7525,7 @@
 
         document.getElementById(`w-name-${place}`).value = found.name;
         document.getElementById(`w-house-${place}`).value = found.house;
+        triggerPodiumRowReactiveEffect(Number(place), 'populated');
 
         if (regStatus === false) {
           hintEl.textContent = `Not registered for this event (${found.name} — override allowed)`;
@@ -6692,7 +7638,9 @@
           updateIndividualLiveToggleButton(currentEv);
           updateTeamLiveToggleButton(currentEv);
           updateCricketLiveToggleButton(currentEv);
-          updatePodiumModeUI(isHouseGroupPodiumEvent(currentEv), currentEv);
+          const isHouseOnlyPodium =
+            isHouseGroupPodiumEvent(currentEv) || resolveAutoScoringMode(currentEv) !== 'individual';
+          updatePodiumModeUI(isHouseOnlyPodium, currentEv);
           if (currentEv) {
             applyLiveMatchSportProfile(currentEv, currentEv.liveMatch, { preserveTagger: true });
           }
@@ -6740,26 +7688,28 @@
       }
 
       function setScoringMode(mode) {
+        const prevMode = scoringMode;
         scoringMode = mode;
         const indPanel = document.getElementById('scoring-individual-panel');
         const teamPanel = document.getElementById('scoring-team-panel');
         const cricketPanel = document.getElementById('scoring-cricket-panel');
-        const btnInd = document.getElementById('btn-mode-individual');
-        const btnTeam = document.getElementById('btn-mode-team');
-        const btnCricket = document.getElementById('btn-mode-cricket');
 
-        indPanel.classList.toggle('hidden', mode !== 'individual');
-        teamPanel.classList.toggle('hidden', mode !== 'team');
-        if (cricketPanel) cricketPanel.classList.toggle('hidden', mode !== 'cricket');
+        const panelMap = {
+          individual: indPanel,
+          team: teamPanel,
+          cricket: cricketPanel,
+        };
 
-        const activeCls =
-          'min-h-[46px] px-4 py-2 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white whitespace-nowrap';
-        const idleCls =
-          'min-h-[46px] px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap';
-
-        btnInd.className = mode === 'individual' ? activeCls : idleCls;
-        btnTeam.className = mode === 'team' ? activeCls : idleCls;
-        if (btnCricket) btnCricket.className = mode === 'cricket' ? activeCls : idleCls;
+        Object.entries(panelMap).forEach(([key, panel]) => {
+          if (!panel) return;
+          const shouldShow = key === mode;
+          panel.classList.toggle('hidden', !shouldShow);
+          if (shouldShow && prevMode !== mode && !prefersReducedMotion()) {
+            panel.classList.remove('scoring-panel-enter');
+            void panel.offsetWidth;
+            panel.classList.add('scoring-panel-enter');
+          }
+        });
       }
 
       const fieldTrialsByEvent = new Map();
@@ -7006,7 +7956,10 @@
         const fieldBadge = document.getElementById('field-mode-badge');
         const pointsHint = document.getElementById('individual-points-hint');
         const stopwatchBar = document.getElementById('track-stopwatch-bar');
+        const returnLiveBtn = document.getElementById('btn-podium-return-live-board');
 
+        const autoMode = resolveAutoScoringMode(ev);
+        const isTeamOrCricketQuickEntry = autoMode === 'team' || autoMode === 'cricket';
         const isField = !isGroupPodium && isFieldEvent(ev);
         const fieldCfg = isField ? getFieldMeasurementConfig(ev) : null;
         const isIndoorBoard = !isGroupPodium && isIndoorBoardEvent(ev);
@@ -7015,11 +7968,28 @@
         if (stopwatchBar) {
           stopwatchBar.classList.toggle('hidden', !showStopwatch);
         }
+        if (returnLiveBtn) {
+          returnLiveBtn.classList.toggle('hidden', !isTeamOrCricketQuickEntry);
+          if (autoMode === 'cricket') {
+            returnLiveBtn.textContent = '← Back to Live Cricket Scoreboard';
+          } else if (autoMode === 'team') {
+            returnLiveBtn.textContent = '← Back to Live Match Scoreboard';
+          }
+        }
         if (titleEl) {
-          titleEl.textContent = isGroupPodium ? 'House / Group Podium' : 'Podium Winners';
+          titleEl.textContent = isTeamOrCricketQuickEntry
+            ? 'Quick Winner Entry'
+            : isGroupPodium
+              ? 'House / Group Podium'
+              : 'Podium Winners';
         }
         if (relayBadge) {
           relayBadge.classList.toggle('hidden', !isGroupPodium);
+          if (isGroupPodium) {
+            relayBadge.textContent = isTeamOrCricketQuickEntry
+              ? 'Direct Match Podium · House Points Only'
+              : 'House / Group Podium · House Points Only';
+          }
         }
         if (fieldBadge) {
           fieldBadge.classList.toggle('hidden', !isField);
@@ -7393,9 +8363,8 @@
         const ev = appState.events.find((e) => e.id === selectedEventId);
         if (!ev) return;
 
-        const effective = resolveEffectiveEventType(ev);
-        const isGroupPodium = effective === 'group';
-        const targetMode = effective === 'cricket' ? 'cricket' : effective === 'team' ? 'team' : 'individual';
+        const targetMode = resolveAutoScoringMode(ev);
+        const isHouseOnlyPodium = isHouseGroupPodiumEvent(ev) || targetMode !== 'individual';
         setScoringMode(targetMode);
         document.getElementById('individual-error').classList.add('hidden');
         document.getElementById('team-error').classList.add('hidden');
@@ -7403,8 +8372,8 @@
 
         [1, 2, 3].forEach((place) => {
           const w = (ev.winners || []).find((x) => x.place === place);
-          document.getElementById(`w-chest-${place}`).value = isGroupPodium ? '' : w?.chestNo || '';
-          document.getElementById(`w-name-${place}`).value = isGroupPodium ? '' : w?.name || '';
+          document.getElementById(`w-chest-${place}`).value = isHouseOnlyPodium ? '' : w?.chestNo || '';
+          document.getElementById(`w-name-${place}`).value = isHouseOnlyPodium ? '' : w?.name || '';
           document.getElementById(`w-house-${place}`).value = w?.house || '';
           document.getElementById(`w-metric-${place}`).value = w?.metric || '';
           const hintEl = document.getElementById(`autofill-hint-${place}`);
@@ -7412,7 +8381,7 @@
           hintEl.className = 'text-xs font-medium text-emerald-700';
         });
 
-        updatePodiumModeUI(isGroupPodium, ev);
+        updatePodiumModeUI(isHouseOnlyPodium, ev);
         updateIndividualLiveToggleButton(ev);
 
         const live = ev.liveMatch || {
@@ -8232,31 +9201,98 @@
 
         const standings = computeHouseStandings(appState);
         const maxPts = Math.max(1, standings[0]?.points || 1);
-        document.getElementById('tv-house-bars').innerHTML = standings
-          .map((h) => {
-            const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
-            const widthPct = Math.max(8, Math.round((h.points / maxPts) * 100));
-            const isLeader = h.rank === 1 && h.points > 0;
-            return `
-              <div class="space-y-1.5">
-                <div class="flex items-baseline justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-mono text-sm font-bold text-slate-400">#${h.rank}</span>
-                    <span class="text-lg sm:text-xl font-extrabold text-white truncate">${escapeHtml(h.name)}</span>
-                    ${isLeader ? '<span aria-label="Leader">👑</span>' : ''}
+        const tvBarsEl = document.getElementById('tv-house-bars');
+        const diffMap = computeStandingsDiff(prevHouseStandingsBySurface.tv, standings);
+        const prevWidths = prevHouseBarWidthsBySurface.tv || {};
+        const nextWidths = {};
+        const isTvVisible = currentView === 'tv';
+
+        const renderTvBars = () => {
+          tvBarsEl.innerHTML = standings
+            .map((h) => {
+              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const widthPct = Math.max(8, Math.round((h.points / maxPts) * 100));
+              nextWidths[h.id] = widthPct;
+              const startWidthPct =
+                isTvVisible && !prefersReducedMotion() && typeof prevWidths[h.id] === 'number'
+                  ? prevWidths[h.id]
+                  : widthPct;
+              const isLeader = h.rank === 1 && h.points > 0;
+              const delta = diffMap[h.id] || {
+                changed: false,
+                rankDelta: 0,
+                pointsDelta: 0,
+                prevPoints: h.points,
+              };
+              const tvRankShift =
+                delta.rankDelta > 0
+                  ? `<span class="standings-delta-cue font-mono text-xs font-bold text-emerald-400">▲${delta.rankDelta}</span>`
+                  : delta.rankDelta < 0
+                    ? `<span class="standings-delta-cue font-mono text-xs font-bold text-rose-400">▼${Math.abs(delta.rankDelta)}</span>`
+                    : '';
+              return `
+                <div data-tv-house-id="${h.id}" class="space-y-1.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="font-mono text-sm font-bold text-slate-400">#${h.rank}</span>
+                      ${tvRankShift}
+                      <span class="text-lg sm:text-xl font-extrabold text-white truncate">${escapeHtml(h.name)}</span>
+                      ${isLeader ? '<span aria-label="Leader">👑</span>' : ''}
+                    </div>
+                    <div class="flex items-baseline gap-3 shrink-0">
+                      <span class="font-mono text-xs text-slate-400 tabular-nums">${h.gold}G · ${h.silver}S · ${h.bronze}B</span>
+                      <span
+                        data-tv-house-points="${h.id}"
+                        class="font-mono text-2xl sm:text-3xl font-extrabold text-white tabular-nums${delta.pointsDelta !== 0 ? ' standings-points-bump' : ''}"
+                      >${h.points}</span>
+                    </div>
                   </div>
-                  <div class="flex items-baseline gap-3 shrink-0">
-                    <span class="font-mono text-xs text-slate-400 tabular-nums">${h.gold}G · ${h.silver}S · ${h.bronze}B</span>
-                    <span class="font-mono text-2xl sm:text-3xl font-extrabold text-white tabular-nums">${h.points}</span>
+                  <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      data-tv-bar="${h.id}"
+                      data-target-width="${widthPct}"
+                      class="h-full ${theme.tvBar} standings-bar-fill rounded-full"
+                      style="width: ${startWidthPct}%"
+                    ></div>
                   </div>
                 </div>
-                <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full ${theme.tvBar} rounded-full transition-all duration-500" style="width: ${widthPct}%"></div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+              `;
+            })
+            .join('');
+        };
+
+        if (isTvVisible) {
+          animateFlipContainer(tvBarsEl, '[data-tv-house-id]', 'data-tv-house-id', renderTvBars);
+          requestAnimationFrame(() => {
+            tvBarsEl.querySelectorAll('[data-tv-bar]').forEach((barEl) => {
+              const target = barEl.getAttribute('data-target-width');
+              if (target !== null) barEl.style.width = `${target}%`;
+            });
+          });
+          standings.forEach((h) => {
+            const delta = diffMap[h.id];
+            if (delta && delta.pointsDelta !== 0) {
+              animateNumberCounter(
+                tvBarsEl.querySelector(`[data-tv-house-points="${h.id}"]`),
+                delta.prevPoints,
+                h.points,
+                520
+              );
+            }
+          });
+        } else {
+          renderTvBars();
+        }
+
+        prevHouseStandingsBySurface.tv = standings.map((h) => ({
+          id: h.id,
+          rank: h.rank,
+          points: h.points,
+          gold: h.gold,
+          silver: h.silver,
+          bronze: h.bronze,
+        }));
+        prevHouseBarWidthsBySurface.tv = nextWidths;
 
         const athletes = computeTopAthletes(appState);
         const topBoy = athletes.find((a) => a.division === 'boys') || athletes[0];
@@ -8520,7 +9556,7 @@
         const rows = ev.winners
           .slice()
           .sort((a, b) => a.place - b.place)
-          .map((w) => {
+          .map((w, idx) => {
             const hName = appState.houses[w.house]?.name || w.house;
             const theme = HOUSE_THEME[w.house] || HOUSE_THEME.red;
             const label = w.place === 1 ? '1ST GOLD' : w.place === 2 ? '2ND SILVER' : '3RD BRONZE';
@@ -8532,7 +9568,7 @@
                   : 'bg-orange-400 text-slate-950';
             if (isGroupOrMatch) {
               return `
-                <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700/70 px-4 py-3">
+                <div class="podium-result-row podium-result-row-enter flex items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700/70 px-4 py-3" style="--row-stagger: ${idx * 70}ms">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide shrink-0 ${badgeColor}">${label}</span>
                     <span class="w-2.5 h-2.5 rounded-full ${theme.tvBar} shrink-0"></span>
@@ -8547,7 +9583,7 @@
               `;
             }
             return `
-              <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700/70 px-4 py-3">
+              <div class="podium-result-row podium-result-row-enter flex items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700/70 px-4 py-3" style="--row-stagger: ${idx * 70}ms">
                 <div class="flex items-center gap-3 min-w-0">
                   <span class="px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide shrink-0 ${badgeColor}">${label}</span>
                   <div class="min-w-0">
@@ -8743,7 +9779,10 @@
         renderHouseLeaderboard();
         renderEventsAndAthletes();
         renderPrintSheet();
-        if (currentView === 'scoring') syncScoringSelector({ preserveInputs: true });
+        if (currentView === 'scoring') {
+          syncScoringSelector({ preserveInputs: true });
+          renderScoringLiveTabulation();
+        }
         if (currentView === 'admin') populateAdminForms();
         if (currentView === 'tv') renderTvScreen();
         refreshIcons();
@@ -8989,6 +10028,15 @@
           });
         });
 
+        document.querySelectorAll('.live-tabulation-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextTab = btn.dataset.liveTabulationTab;
+            if (!nextTab || nextTab === activeLiveTabulationTab) return;
+            activeLiveTabulationTab = nextTab;
+            renderScoringLiveTabulation();
+          });
+        });
+
         document.getElementById('home-search-input').addEventListener('input', (e) => {
           searchQuery = e.target.value;
           renderEventsAndAthletes();
@@ -9139,15 +10187,33 @@
           }
         });
 
-        // Scoring Event Selection & Mode Toggle
+        // Scoring Event Selection & Automatic Board Switching (with subtle Quick Winner Entry fallback)
         document.getElementById('scoring-event-select').addEventListener('change', (e) => {
           selectedEventId = e.target.value;
           savePersistedSession();
-          loadSelectedEventIntoScoringForm();
+          syncScoringSelector();
         });
-        document.getElementById('btn-mode-individual').addEventListener('click', () => setScoringMode('individual'));
-        document.getElementById('btn-mode-team').addEventListener('click', () => setScoringMode('team'));
-        document.getElementById('btn-mode-cricket').addEventListener('click', () => setScoringMode('cricket'));
+
+        const switchSelectedTeamEventToQuickWinnerEntry = () => {
+          const ev = appState.events.find((x) => x.id === selectedEventId);
+          setScoringMode('individual');
+          if (ev) {
+            const isHouseOnlyPodium =
+              isHouseGroupPodiumEvent(ev) || resolveAutoScoringMode(ev) !== 'individual';
+            updatePodiumModeUI(isHouseOnlyPodium, ev);
+          }
+        };
+
+        document
+          .getElementById('btn-team-switch-quick-entry')
+          ?.addEventListener('click', switchSelectedTeamEventToQuickWinnerEntry);
+        document
+          .getElementById('btn-cricket-switch-quick-entry')
+          ?.addEventListener('click', switchSelectedTeamEventToQuickWinnerEntry);
+        document.getElementById('btn-podium-return-live-board')?.addEventListener('click', () => {
+          const ev = appState.events.find((x) => x.id === selectedEventId);
+          setScoringMode(resolveAutoScoringMode(ev));
+        });
 
         // Stopwatch Controls
         document.getElementById('btn-sw-toggle').addEventListener('click', toggleStopwatch);
@@ -9157,6 +10223,7 @@
             const place = btn.getAttribute('data-sw-assign');
             const currentMs = swRunning ? swElapsed + (performance.now() - swStartTs) : swElapsed;
             document.getElementById(`w-metric-${place}`).value = formatStopwatch(currentMs);
+            triggerPodiumRowReactiveEffect(Number(place), 'populated');
             showToast(`Copied ${formatStopwatch(currentMs)} to ${place === '1' ? '1st' : place === '2' ? '2nd' : '3rd'} place`);
           });
         });
@@ -9298,6 +10365,9 @@
 
           syncPodiumMetricPickerButtons(ev);
           renderIndividualPodiumParticipantChips(ev, false);
+          top3.forEach((_, idx) => {
+            setTimeout(() => triggerPodiumRowReactiveEffect(idx + 1, 'populated'), idx * 70);
+          });
           showToast(`Auto-ranked Top ${top3.length} into Podium Winners!`);
         });
 
@@ -9375,7 +10445,8 @@
             return;
           }
 
-          const isGroupPodium = isHouseGroupPodiumEvent(ev);
+          const effective = resolveEffectiveEventType(ev);
+          const isGroupPodium = effective === 'group' || effective === 'team' || effective === 'cricket';
           const isField = !isGroupPodium && isFieldEvent(ev);
           const winners = [];
           for (const place of [1, 2, 3]) {
@@ -9428,11 +10499,13 @@
 
           errEl.classList.add('hidden');
           const now = Date.now();
+          lastSubmittedEventId = ev.id;
+          lastSubmittedAtTs = now;
           const nextEvents = appState.events.map((item) =>
             item.id === ev.id
               ? {
                   ...item,
-                  type: isGroupPodium ? 'group' : 'individual',
+                  type: effective,
                   status: 'FINISHED',
                   winners,
                   updatedAt: now,
@@ -9448,6 +10521,7 @@
             },
             true
           );
+          triggerPodiumRowsSubmittedAnimation(winners.map((w) => w.place));
           showToast(`Published ${ev.name} results!`);
         });
 
@@ -9715,6 +10789,8 @@
           }
 
           const now = Date.now();
+          lastSubmittedEventId = ev.id;
+          lastSubmittedAtTs = now;
           const nextEvents = appState.events.map((item) =>
             item.id === ev.id
               ? {
@@ -9929,6 +11005,8 @@
           }
 
           const now = Date.now();
+          lastSubmittedEventId = ev.id;
+          lastSubmittedAtTs = now;
           const nextEvents = appState.events.map((item) =>
             item.id === ev.id
               ? {
@@ -10547,8 +11625,8 @@
             ml: 'ഗ്രൗണ്ട് സ്കോറിംഗ് കൺസോൾ',
           },
           desc: {
-            en: 'Referees use this view right on the field! Pick an event for Quick Winner Entry (with built-in Track Stopwatch & Best-of-3 Field Trials), Live Match Board, or Live Cricket Board.',
-            ml: 'ഗ്രൗണ്ടിലെ റഫറിമാർക്കുള്ള സ്ക്രീൻ ആണിത്! സ്റ്റോപ്പ് വാച്ചും ത്രോ/ജമ്പ് കാൽക്കുലേറ്ററും ഉള്ള വിന്നർ എൻട്രി, ഫുട്ബോൾ/കബഡി ലൈവ് ബോർഡ്, ക്രിക്കറ്റ് ബോർഡ് എന്നിവ ഇവിടെയുണ്ട്.',
+            en: 'Referees use this view right on the field! Pick any event and the right scoring board opens automatically — Podium Winners (with Track Stopwatch or Best-of-3 Field Trials), Live Match Scoreboard, or Live Cricket Scoreboard.',
+            ml: 'ഗ്രൗണ്ടിലെ റഫറിമാർക്കുള്ള സ്ക്രീൻ ആണിത്! മത്സരം തിരഞ്ഞെടുക്കുമ്പോൾ തന്നെ അനുയോജ്യമായ സ്കോറിംഗ് ബോർഡ് (സ്റ്റോപ്പ് വാച്ച് / ത്രോ-ജമ്പ് കാൽക്കുലേറ്റർ, ലൈവ് മാച്ച് ബോർഡ്, അല്ലെങ്കിൽ ക്രിക്കറ്റ് ബോർഡ്) തനിയെ തുറന്നുവരും.',
           },
         },
         {

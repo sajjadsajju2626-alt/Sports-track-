@@ -6,6 +6,7 @@ import {
   applyMatchDurationChange,
   applySchoolAdminSettingsUpdate,
   applyTeamScoreDelta,
+  autoDetectEventTypeFromName,
   buildInviteMessage,
   buildPublicShareUrl,
   computeBestFieldAttempt,
@@ -1667,6 +1668,58 @@ test('Dynamic Houses / Groups (2 to 8 groups, 8 colors): add/remove bounds, sett
   assert.equal(groupedModal.falcons.length, 0);
   assert.equal(groupedModal.wolves.length, 0);
 });
+
+test('autoDetectEventTypeFromName assigns canonical event type and point rules purely from Event Name', () => {
+  const rules = { pointRules: { individual: [5, 3, 1] as [number, number, number], team: [10, 6, 4] as [number, number, number] } };
+
+  // 1. Cricket -> cricket (Team Points)
+  for (const name of ['Cricket', 'Inter-House Cricket Final', 'Girls Cricket Match']) {
+    const type = autoDetectEventTypeFromName(name);
+    assert.equal(type, 'cricket', `Expected cricket for ${name}`);
+    assert.deepEqual(getEventPointRules(rules, { name, type }), [10, 6, 4]);
+  }
+
+  // 2. Football, Volleyball, Kabaddi, Tug of War, Badminton, Table Tennis -> team (Team Points)
+  for (const name of [
+    'Football',
+    'Senior Boys Football Final',
+    'Volleyball',
+    'Kabaddi Semi-Final',
+    'Tug of War',
+    'Badminton Singles',
+    'Table Tennis Championship',
+  ]) {
+    const type = autoDetectEventTypeFromName(name);
+    assert.equal(type, 'team', `Expected team for ${name}`);
+    assert.deepEqual(getEventPointRules(rules, { name, type }), [10, 6, 4]);
+  }
+
+  // 3. Relay -> group (Team / Relay Points)
+  for (const name of ['4x100m Relay', '4x400m Mixed Relay', 'Shuttle Relay']) {
+    const type = autoDetectEventTypeFromName(name);
+    assert.equal(type, 'group', `Expected group for ${name}`);
+    assert.deepEqual(getEventPointRules(rules, { name, type }), [10, 6, 4]);
+  }
+
+  // 4. All other Track, Field, and Individual events -> individual (Individual Points)
+  for (const name of [
+    '100m Sprint',
+    '800m Run',
+    'Long Jump',
+    'High Jump',
+    'Shot Put',
+    'Discus Throw',
+    'Javelin Throw',
+    'Chess',
+    'Carroms',
+    'Sack Race',
+  ]) {
+    const type = autoDetectEventTypeFromName(name);
+    assert.equal(type, 'individual', `Expected individual for ${name}`);
+    assert.deepEqual(getEventPointRules(rules, { name, type }), [5, 3, 1]);
+  }
+});
+
 
 
 

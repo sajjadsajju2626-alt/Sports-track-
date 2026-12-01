@@ -572,6 +572,18 @@ export function inferDivision(category: string): 'boys' | 'girls' | 'open' {
   return 'open';
 }
 
+export function autoDetectEventTypeFromName(
+  eventName: string | undefined
+): CanonicalEventType {
+  const name = String(eventName || '');
+  if (/cricket/i.test(name)) return 'cricket';
+  if (/(football|volleyball|kabaddi|tug\s*of\s*war|badminton|table\s*tennis)/i.test(name)) {
+    return 'team';
+  }
+  if (/relay/i.test(name)) return 'group';
+  return 'individual';
+}
+
 export function resolveEffectiveEventType(
   ev: Pick<SportEvent, 'name' | 'type'> | null | undefined
 ): CanonicalEventType {

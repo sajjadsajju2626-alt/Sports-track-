@@ -2330,34 +2330,18 @@
                 ></div>
               </div>
 
-              <!-- Event Type & Ground / Track Venue -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="new-event-type" class="block text-xs font-semibold text-slate-600 mb-1">
-                    Event Type
-                  </label>
-                  <select
-                    id="new-event-type"
-                    class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  >
-                    <option value="individual">Individual Event</option>
-                    <option value="group">House / Group Podium</option>
-                    <option value="team">1 vs 1 Live Match</option>
-                    <option value="cricket">Live Cricket Match</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="new-event-venue" class="block text-xs font-semibold text-slate-600 mb-1">
-                    Ground / Track Venue
-                  </label>
-                  <input
-                    id="new-event-venue"
-                    type="text"
-                    required
-                    placeholder="e.g. Main Track / Football Turf / Indoor Hall"
-                    class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
+              <!-- Ground / Track Venue (Full Width) -->
+              <div>
+                <label for="new-event-venue" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Ground / Track Venue
+                </label>
+                <input
+                  id="new-event-venue"
+                  type="text"
+                  required
+                  placeholder="e.g. Main Track / Football Turf / Indoor Hall"
+                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
               </div>
 
               <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
@@ -3993,6 +3977,16 @@
         if (/(girl|women|female|ladies)/.test(lower)) return 'girls';
         if (/(boy|men|male)/.test(lower)) return 'boys';
         return 'open';
+      }
+
+      function autoDetectEventTypeFromName(eventName) {
+        const name = String(eventName || '');
+        if (/cricket/i.test(name)) return 'cricket';
+        if (/(football|volleyball|kabaddi|tug\s*of\s*war|badminton|table\s*tennis)/i.test(name)) {
+          return 'team';
+        }
+        if (/relay/i.test(name)) return 'group';
+        return 'individual';
       }
 
       function resolveEffectiveEventType(ev) {
@@ -11743,10 +11737,8 @@
           if (!preset) return;
 
           const nameInput = document.getElementById('new-event-name');
-          const typeSelect = document.getElementById('new-event-type');
           const venueInput = document.getElementById('new-event-venue');
           if (nameInput) nameInput.value = preset.name;
-          if (typeSelect) typeSelect.value = preset.type;
           if (venueInput) venueInput.value = preset.venue;
           syncQuickCreatorPresetHighlights();
         });
@@ -11776,9 +11768,9 @@
           e.preventDefault();
           const name = document.getElementById('new-event-name').value.trim();
           const category = document.getElementById('new-event-category').value.trim();
-          const type = document.getElementById('new-event-type').value;
           const venue = document.getElementById('new-event-venue').value.trim();
           if (!name || !category || !venue) return;
+          const type = autoDetectEventTypeFromName(name);
 
           const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
           const assignedIds = normalizeParticipantIds(newEventParticipantIds);

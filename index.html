@@ -2015,14 +2015,6 @@
             </button>
             <button
               type="button"
-              id="btn-load-sample"
-              class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
-              <span>Load Sample School Data</span>
-            </button>
-            <button
-              type="button"
               id="btn-admin-print"
               class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
@@ -7088,7 +7080,7 @@
           eventsGrid.innerHTML = `
             <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
               <div class="text-base font-bold text-slate-900">No events scheduled yet</div>
-              <p class="text-sm text-slate-500">Sign in as School Admin to add events or load sample school data.</p>
+              <p class="text-sm text-slate-500">Sign in as School Admin to add events for this sports meet.</p>
             </div>
           `;
           return;
@@ -9332,7 +9324,7 @@
         const list = document.getElementById('admin-events-list');
         if (appState.events.length === 0) {
           list.innerHTML =
-            '<div class="py-6 text-center text-sm text-slate-500">No events yet. Use Quick Event Creator or Load Sample School Data.</div>';
+            '<div class="py-6 text-center text-sm text-slate-500">No events yet. Use Quick Event Creator above to add your first event.</div>';
           return;
         }
 
@@ -11535,22 +11527,6 @@
             true
           );
           showToast(`Cricket match finished! ${firstHouseName} wins.`);
-        });
-
-        // School Admin: Load Sample School Data
-        document.getElementById('btn-load-sample').addEventListener('click', async () => {
-          const meta = masterRegistry.schools[activeSchoolCode];
-          const sample = createSampleSchoolState(
-            activeSchoolCode || DEMO_SCHOOL_CODE,
-            appState.schoolName || meta?.name || 'Annual Sports & Games Meet',
-            meta?.adminPin || appState.adminPin || '7860',
-            meta?.officialPin || appState.officialPin || '1111',
-            meta?.status || 'Active'
-          );
-          await persistState(sample);
-          selectedEventId = sample.events[0].id;
-          populateAdminForms({ resetHouseDraft: true });
-          showToast('Sample School Data loaded');
         });
 
         // School Admin: Reset All Data (Custom Confirmation Modal)

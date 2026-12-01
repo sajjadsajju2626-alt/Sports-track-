@@ -1,13 +1,38 @@
-export type HouseId = 'red' | 'blue' | 'green' | 'yellow';
+export type HouseColorKey = 'red' | 'blue' | 'green' | 'yellow' | 'orange' | 'purple' | 'pink' | 'teal';
+export type HouseId = string;
 export type EventType = 'individual' | 'group' | 'team' | 'cricket' | 'relay';
 export type CanonicalEventType = 'individual' | 'group' | 'team' | 'cricket';
 export type EventStatus = 'UPCOMING' | 'LIVE' | 'FINISHED';
 export type WorkspaceStatus = 'Active' | 'Suspended';
 
+export const MIN_HOUSES = 2;
+export const MAX_HOUSES = 8;
+
+export interface HouseColorOption {
+  key: HouseColorKey;
+  label: string;
+  hex: string;
+}
+
+export const HOUSE_COLOR_OPTIONS: readonly HouseColorOption[] = [
+  { key: 'red', label: 'Red', hex: '#DC2626' },
+  { key: 'blue', label: 'Blue', hex: '#2563EB' },
+  { key: 'green', label: 'Green', hex: '#16A34A' },
+  { key: 'yellow', label: 'Yellow', hex: '#CA8A04' },
+  { key: 'orange', label: 'Orange', hex: '#EA580C' },
+  { key: 'purple', label: 'Purple', hex: '#9333EA' },
+  { key: 'pink', label: 'Pink', hex: '#DB2777' },
+  { key: 'teal', label: 'Teal', hex: '#0D9488' },
+] as const;
+
+export const DEFAULT_HOUSE_COLOR_ORDER: readonly HouseColorKey[] = HOUSE_COLOR_OPTIONS.map((c) => c.key);
+
 export interface HouseConfig {
   id: HouseId;
   name: string;
   color: string;
+  colorKey?: HouseColorKey;
+  order?: number;
 }
 
 export interface PointRules {
@@ -119,6 +144,8 @@ export interface HouseStanding {
   id: HouseId;
   name: string;
   color: string;
+  colorKey?: HouseColorKey;
+  order?: number;
   points: number;
   gold: number;
   silver: number;
@@ -183,10 +210,186 @@ export function validateWorkspacePin(
   return null;
 }
 
+export function getHouseColorOption(colorKey: string | undefined): HouseColorOption {
+  const norm = String(colorKey || '').trim().toLowerCase();
+  return HOUSE_COLOR_OPTIONS.find((opt) => opt.key === norm) || HOUSE_COLOR_OPTIONS[0];
+}
+
+export function resolveHouseColorKey(
+  houseOrId: HouseConfig | HouseId | null | undefined,
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
+): HouseColorKey {
+  const lookupConfig = (id: string): HouseConfig | undefined => {
+    if (!houses) return undefined;
+    if (Array.isArray(houses)) return houses.find((h) => h && h.id === id);
+    return (houses as Record<HouseId, HouseConfig>)[id];
+  };
+
+  const config: HouseConfig | undefined =
+    typeof houseOrId === 'string'
+      ? lookupConfig(houseOrId)
+      : houseOrId && typeof houseOrId === 'object'
+        ? houseOrId
+        : undefined;
+
+  if (config) {
+    const rawKey = String(config.colorKey || '').trim().toLowerCase();
+    if (HOUSE_COLOR_OPTIONS.some((opt) => opt.key === rawKey)) {
+      return rawKey as HouseColorKey;
+    }
+    const rawHex = String(config.color || '').trim().toLowerCase();
+    const byHex = HOUSE_COLOR_OPTIONS.find((opt) => opt.hex.toLowerCase() === rawHex);
+    if (byHex) return byHex.key;
+    const rawId = String(config.id || '').trim().toLowerCase();
+    if (HOUSE_COLOR_OPTIONS.some((opt) => opt.key === rawId)) {
+      return rawId as HouseColorKey;
+    }
+  }
+
+  if (typeof houseOrId === 'string') {
+    const rawId = houseOrId.trim().toLowerCase();
+    if (HOUSE_COLOR_OPTIONS.some((opt) => opt.key === rawId)) {
+      return rawId as HouseColorKey;
+    }
+  }
+
+  return 'red';
+}
+
+export function getOrderedHouses(
+  houses: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig> | null | undefined
+): HouseConfig[] {
+  const list: HouseConfig[] = Array.isArray(houses)
+    ? houses.filter((h): h is HouseConfig => Boolean(h && h.id))
+    : houses && typeof houses === 'object'
+      ? Object.entries(houses)
+          .filter(([, h]) => Boolean(h && typeof h === 'object'))
+          .map(([key, h]) => ({ ...h, id: h.id || key }))
+      : [];
+
+  if (list.length === 0) {
+    return [
+      { id: 'red', name: 'Red House', color: '#DC2626', colorKey: 'red', order: 0 },
+      { id: 'blue', name: 'Blue House', color: '#2563EB', colorKey: 'blue', order: 1 },
+      { id: 'green', name: 'Green House', color: '#16A34A', colorKey: 'green', order: 2 },
+      { id: 'yellow', name: 'Yellow House', color: '#CA8A04', colorKey: 'yellow', order: 3 },
+    ];
+  }
+
+  return list
+    .map((h, idx) => {
+      const colorKey = resolveHouseColorKey(h);
+      const colorOpt = getHouseColorOption(colorKey);
+      const defaultIdx = DEFAULT_HOUSE_COLOR_ORDER.indexOf(h.id as HouseColorKey);
+      const explicitOrder = typeof h.order === 'number' && Number.isFinite(h.order) ? h.order : null;
+      return {
+        ...h,
+        id: String(h.id).trim(),
+        name: String(h.name || '').trim() || `${colorOpt.label} House`,
+        colorKey,
+        color: colorOpt.hex,
+        order: explicitOrder !== null ? explicitOrder : defaultIdx !== -1 ? defaultIdx : 100 + idx,
+      };
+    })
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((h, idx) => ({ ...h, order: idx }));
+}
+
+export function getDefaultMatchHousePair(
+  houses: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig> | null | undefined
+): [HouseId, HouseId] {
+  const ordered = getOrderedHouses(houses);
+  const first = ordered[0]?.id || 'red';
+  const second = ordered[1]?.id || first;
+  return [first, second];
+}
+
+export function createNewHouseDraft(
+  existingHouses: ReadonlyArray<Pick<HouseConfig, 'id' | 'colorKey' | 'color' | 'name'>>
+): HouseConfig | null {
+  if (existingHouses.length >= MAX_HOUSES) return null;
+  const usedIds = new Set(existingHouses.map((h) => String(h.id || '').trim().toLowerCase()));
+  const usedColors = new Set(existingHouses.map((h) => resolveHouseColorKey(h as HouseConfig)));
+  const pickedOption =
+    HOUSE_COLOR_OPTIONS.find((opt) => !usedColors.has(opt.key)) ||
+    HOUSE_COLOR_OPTIONS[existingHouses.length % HOUSE_COLOR_OPTIONS.length];
+
+  let nextId: string = pickedOption.key;
+  if (usedIds.has(nextId)) {
+    let suffix = existingHouses.length + 1;
+    while (usedIds.has(`group-${suffix}`)) {
+      suffix += 1;
+    }
+    nextId = `group-${suffix}`;
+  }
+
+  const usedNames = new Set(existingHouses.map((h) => String(h.name || '').trim().toLowerCase()));
+  const baseName = `${pickedOption.label} House`;
+  const nextName = usedNames.has(baseName.toLowerCase())
+    ? `Group ${existingHouses.length + 1}`
+    : baseName;
+
+  return {
+    id: nextId,
+    name: nextName,
+    color: pickedOption.hex,
+    colorKey: pickedOption.key,
+    order: existingHouses.length,
+  };
+}
+
+export function normalizeHousesCollection(
+  housesInput: ReadonlyArray<Partial<HouseConfig>> | Record<HouseId, HouseConfig>
+): Record<HouseId, HouseConfig> {
+  const rawList: Array<Partial<HouseConfig>> = Array.isArray(housesInput)
+    ? [...housesInput]
+    : getOrderedHouses(housesInput as Record<HouseId, HouseConfig>);
+
+  const clamped = rawList.slice(0, MAX_HOUSES);
+  const result: Record<HouseId, HouseConfig> = {};
+  const seenIds = new Set<string>();
+
+  clamped.forEach((item, idx) => {
+    const colorKey = resolveHouseColorKey(item as HouseConfig);
+    const colorOpt = getHouseColorOption(colorKey);
+    let id = String(item.id || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '');
+    if (!id || seenIds.has(id)) {
+      id = !seenIds.has(colorKey) ? colorKey : `group-${idx + 1}`;
+      let suffix = idx + 1;
+      while (seenIds.has(id)) {
+        suffix += 1;
+        id = `group-${suffix}`;
+      }
+    }
+    seenIds.add(id);
+    const name = String(item.name || '').trim() || `${colorOpt.label} House`;
+    result[id] = {
+      id,
+      name,
+      color: colorOpt.hex,
+      colorKey,
+      order: idx,
+    };
+  });
+
+  // Guarantee minimum 2 houses
+  while (Object.keys(result).length < MIN_HOUSES) {
+    const draft = createNewHouseDraft(Object.values(result));
+    if (!draft) break;
+    result[draft.id] = draft;
+  }
+
+  return result;
+}
+
 export interface SchoolAdminSettingsPatch {
   schoolName: string;
   tickerMessage: string;
-  houseNames: Record<HouseId, string>;
+  houseNames?: Record<HouseId, string>;
+  houses?: ReadonlyArray<Partial<HouseConfig>> | Record<HouseId, HouseConfig>;
   pointRules: PointRules;
 }
 
@@ -201,18 +404,28 @@ export function applySchoolAdminSettingsUpdate(
   const preservedAdminPin = meta?.adminPin ?? state.adminPin;
   const preservedOfficialPin = meta?.officialPin ?? state.officialPin;
 
+  let nextHouses: Record<HouseId, HouseConfig>;
+  if (patch.houses && (Array.isArray(patch.houses) ? patch.houses.length >= MIN_HOUSES : Object.keys(patch.houses).length >= MIN_HOUSES)) {
+    nextHouses = normalizeHousesCollection(patch.houses);
+  } else {
+    const orderedExisting = getOrderedHouses(state.houses);
+    const updatedList = orderedExisting.map((h) => {
+      const patchedName = patch.houseNames?.[h.id];
+      return {
+        ...h,
+        name: patchedName !== undefined ? String(patchedName || '').trim() || `${getHouseColorOption(h.colorKey).label} House` : h.name,
+      };
+    });
+    nextHouses = normalizeHousesCollection(updatedList);
+  }
+
   const nextState: SportsDayState = {
     ...state,
     schoolName,
     tickerMessage,
     ...(preservedAdminPin !== undefined ? { adminPin: preservedAdminPin } : {}),
     ...(preservedOfficialPin !== undefined ? { officialPin: preservedOfficialPin } : {}),
-    houses: {
-      red: { ...state.houses.red, name: String(patch.houseNames.red || '').trim() || 'Red House' },
-      blue: { ...state.houses.blue, name: String(patch.houseNames.blue || '').trim() || 'Blue House' },
-      green: { ...state.houses.green, name: String(patch.houseNames.green || '').trim() || 'Green House' },
-      yellow: { ...state.houses.yellow, name: String(patch.houseNames.yellow || '').trim() || 'Yellow House' },
-    },
+    houses: nextHouses,
     pointRules: {
       individual: [
         Number(patch.pointRules.individual[0] ?? 5),
@@ -272,16 +485,79 @@ export function buildPublicShareUrl(currentHref: string, schoolCode: string): st
   }
 }
 
-export function generateCsvTemplate(): string {
-  return [
-    'ChestNo,Name,House,Category,Items',
-    '101,Aarav Sharma,Red,Junior Boys,"100m Sprint, Long Jump"',
-    '102,Priya Nair,Blue,Senior Girls,"Shot Put, High Jump"',
-  ].join('\n');
+export function generateCsvTemplate(
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
+): string {
+  if (!houses) {
+    return [
+      'ChestNo,Name,House,Category,Items',
+      '101,Aarav Sharma,Red,Junior Boys,"100m Sprint, Long Jump"',
+      '102,Priya Nair,Blue,Senior Girls,"Shot Put, High Jump"',
+    ].join('\n');
+  }
+  const ordered = getOrderedHouses(houses);
+  const sampleNames = [
+    { name: 'Aarav Sharma', category: 'Junior Boys', items: '"100m Sprint, Long Jump"' },
+    { name: 'Priya Nair', category: 'Senior Girls', items: '"Shot Put, High Jump"' },
+    { name: 'Kabir Khan', category: 'Senior Boys', items: '"400m Run, Football"' },
+    { name: 'Meera Iyer', category: 'Junior Girls', items: '"200m Sprint, Long Jump"' },
+    { name: 'Rohan Verma', category: 'Sub-Junior Boys', items: '"100m Sprint"' },
+    { name: 'Diya Nair', category: 'Sub-Junior Girls', items: '"100m Sprint"' },
+    { name: 'Vivaan Gupta', category: 'Senior Boys', items: '"Discus Throw"' },
+    { name: 'Ananya Rao', category: 'Senior Girls', items: '"4x100m Relay"' },
+  ];
+  const rows = ordered.map((h, idx) => {
+    const sample = sampleNames[idx % sampleNames.length];
+    const cleanHouse = h.name.includes(',') ? `"${h.name.replace(/"/g, '""')}"` : h.name;
+    return `${101 + idx},${sample.name},${cleanHouse},${sample.category},${sample.items}`;
+  });
+  return ['ChestNo,Name,House,Category,Items', ...rows].join('\n');
 }
 
-export function normalizeHouseId(raw: string): HouseId | null {
-  const val = raw.trim().toLowerCase();
+export function normalizeHouseId(
+  raw: string,
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
+): HouseId | null {
+  const val = String(raw || '').trim().toLowerCase();
+  if (!val) return null;
+
+  if (houses) {
+    const ordered = getOrderedHouses(houses);
+    const stripSuffix = (s: string) =>
+      s
+        .trim()
+        .toLowerCase()
+        .replace(/\s+(house|group|team)$/i, '')
+        .trim();
+    const valStripped = stripSuffix(val);
+
+    // 1. Exact ID or exact full name match
+    const exactMatch = ordered.find(
+      (h) => h.id.toLowerCase() === val || h.name.toLowerCase() === val
+    );
+    if (exactMatch) return exactMatch.id;
+
+    // 2. Match ignoring trailing "House"/"Group"/"Team"
+    const strippedMatch = ordered.find(
+      (h) => stripSuffix(h.name) === valStripped || h.id.toLowerCase() === valStripped
+    );
+    if (strippedMatch) return strippedMatch.id;
+
+    // 3. Match by colorKey (including gold -> yellow)
+    const colorAlias = valStripped === 'gold' ? 'yellow' : valStripped;
+    const colorMatches = ordered.filter((h) => resolveHouseColorKey(h) === colorAlias);
+    if (colorMatches.length === 1) return colorMatches[0].id;
+
+    // 4. Prefix match on house name/id
+    const prefixMatch = ordered.find((h) => {
+      const hShort = stripSuffix(h.name);
+      return val.startsWith(`${h.id.toLowerCase()} `) || (hShort && val.startsWith(`${hShort} `));
+    });
+    if (prefixMatch) return prefixMatch.id;
+
+    return null;
+  }
+
   if (val === 'red' || val.startsWith('red ')) return 'red';
   if (val === 'blue' || val.startsWith('blue ')) return 'blue';
   if (val === 'green' || val.startsWith('green ')) return 'green';
@@ -525,7 +801,10 @@ export function isStudentRegisteredForEvent(
   });
 }
 
-export function parseStudentCsv(csvText: string): StudentRecord[] {
+export function parseStudentCsv(
+  csvText: string,
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
+): StudentRecord[] {
   const lines = csvText
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -547,7 +826,7 @@ export function parseStudentCsv(csvText: string): StudentRecord[] {
 
     const chestNo = parts[0];
     const name = parts[1];
-    const house = normalizeHouseId(parts[2]);
+    const house = normalizeHouseId(parts[2], houses);
     const category = parts[3] || 'Open';
     const rawItems = parts.length > 5 ? parts.slice(4).join(',') : parts[4] || '';
     const items = parseItemsList(rawItems);
@@ -564,12 +843,18 @@ export function parseStudentCsv(csvText: string): StudentRecord[] {
 }
 
 export function computeHouseStandings(state: SportsDayState): HouseStanding[] {
-  const totals: Record<HouseId, HouseStanding> = {
-    red: { ...state.houses.red, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-    blue: { ...state.houses.blue, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-    green: { ...state.houses.green, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-    yellow: { ...state.houses.yellow, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-  };
+  const orderedHouses = getOrderedHouses(state.houses);
+  const totals: Record<HouseId, HouseStanding> = {};
+  for (const h of orderedHouses) {
+    totals[h.id] = {
+      ...h,
+      points: 0,
+      gold: 0,
+      silver: 0,
+      bronze: 0,
+      rank: 1,
+    };
+  }
 
   for (const ev of state.events) {
     if (ev.status !== 'FINISHED') continue;
@@ -589,7 +874,8 @@ export function computeHouseStandings(state: SportsDayState): HouseStanding[] {
     if (b.points !== a.points) return b.points - a.points;
     if (b.gold !== a.gold) return b.gold - a.gold;
     if (b.silver !== a.silver) return b.silver - a.silver;
-    return b.bronze - a.bronze;
+    if (b.bronze !== a.bronze) return b.bronze - a.bronze;
+    return (a.order ?? 0) - (b.order ?? 0);
   });
 
   return sorted.map((item, idx) => ({
@@ -725,8 +1011,13 @@ export function getEditablePeriodValue(periodLabel?: string): string {
   return trimmed;
 }
 
-export function createRevertedUpcomingEvent(ev: SportEvent, now: number = Date.now()): SportEvent {
+export function createRevertedUpcomingEvent(
+  ev: SportEvent,
+  now: number = Date.now(),
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
+): SportEvent {
   const effective = resolveEffectiveEventType(ev);
+  const [defaultA, defaultB] = getDefaultMatchHousePair(houses);
   return {
     ...ev,
     status: 'UPCOMING',
@@ -753,8 +1044,8 @@ export function createRevertedUpcomingEvent(ev: SportEvent, now: number = Date.n
           periodLabel: 'Scheduled',
         }
       : {
-          teamAHouse: 'red',
-          teamBHouse: 'blue',
+          teamAHouse: defaultA,
+          teamBHouse: defaultB,
           scoreA: 0,
           scoreB: 0,
           ...(effective === 'cricket' ? { wicketsA: 0, wicketsB: 0, oversA: '0.0', oversB: '0.0' } : {}),
@@ -1109,17 +1400,20 @@ export function normalizeParticipantIds(ids: ReadonlyArray<string> | null | unde
 
 export function groupStudentsByHouseForModal(
   students: ReadonlyArray<StudentRecord>,
-  options?: { searchQuery?: string; categoryFilter?: string }
+  options?: { searchQuery?: string; categoryFilter?: string; houseIds?: ReadonlyArray<HouseId> }
 ): Record<HouseId, StudentRecord[]> {
   const catFilter = String(options?.categoryFilter || '').trim().toLowerCase();
   const rawQuery = String(options?.searchQuery || '').trim().toLowerCase().replace(/^#+/, '').trim();
 
-  const grouped: Record<HouseId, StudentRecord[]> = {
-    red: [],
-    blue: [],
-    green: [],
-    yellow: [],
-  };
+  const houseKeys =
+    Array.isArray(options?.houseIds) && options.houseIds.length > 0
+      ? options.houseIds.map((h) => String(h || '').trim().toLowerCase()).filter(Boolean)
+      : ['red', 'blue', 'green', 'yellow'];
+
+  const grouped: Record<HouseId, StudentRecord[]> = {};
+  for (const h of houseKeys) {
+    grouped[h] = [];
+  }
 
   for (const s of students || []) {
     const h = String(s.house || '').trim().toLowerCase() as HouseId;
@@ -1138,7 +1432,7 @@ export function groupStudentsByHouseForModal(
     grouped[h].push(s);
   }
 
-  for (const h of ['red', 'blue', 'green', 'yellow'] as const) {
+  for (const h of Object.keys(grouped)) {
     grouped[h].sort((a, b) =>
       String(a.chestNo || '').localeCompare(String(b.chestNo || ''), undefined, { numeric: true })
     );
@@ -1860,9 +2154,11 @@ export function isEventCompletedStatus(status: string | undefined | null): boole
 export function createReopenedEvent(
   ev: SportEvent,
   targetStatus: 'LIVE' | 'UPCOMING',
-  now: number = Date.now()
+  now: number = Date.now(),
+  houses?: Record<HouseId, HouseConfig> | ReadonlyArray<HouseConfig>
 ): SportEvent {
   const effective = resolveEffectiveEventType(ev);
+  const [defaultA, defaultB] = getDefaultMatchHousePair(houses);
   if (targetStatus === 'UPCOMING') {
     return {
       ...ev,
@@ -1895,8 +2191,8 @@ export function createReopenedEvent(
       }
     : effective === 'team' || effective === 'cricket'
       ? {
-          teamAHouse: 'red' as HouseId,
-          teamBHouse: 'blue' as HouseId,
+          teamAHouse: defaultA,
+          teamBHouse: defaultB,
           scoreA: 0,
           scoreB: 0,
           ...(effective === 'cricket' ? { wicketsA: 0, wicketsB: 0, oversA: '0.0', oversB: '0.0' } : {}),

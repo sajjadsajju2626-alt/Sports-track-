@@ -2144,23 +2144,30 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="house-name-red" class="block text-xs font-semibold text-red-700 mb-1">Red House Name</label>
-                  <input id="house-name-red" type="text" required class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <!-- Dynamic Houses / Groups List (2 to 8 groups) -->
+              <div class="space-y-2.5 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="block text-xs font-semibold text-slate-700">Houses / Groups</span>
+                    <span
+                      id="admin-houses-count"
+                      class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-600 tabular-nums"
+                    >
+                      4 / 8
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    id="btn-add-house"
+                    class="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    <span>+ Add House / Group</span>
+                  </button>
                 </div>
-                <div>
-                  <label for="house-name-blue" class="block text-xs font-semibold text-blue-700 mb-1">Blue House Name</label>
-                  <input id="house-name-blue" type="text" required class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-                </div>
-                <div>
-                  <label for="house-name-green" class="block text-xs font-semibold text-emerald-700 mb-1">Green House Name</label>
-                  <input id="house-name-green" type="text" required class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-                </div>
-                <div>
-                  <label for="house-name-yellow" class="block text-xs font-semibold text-amber-700 mb-1">Yellow House Name</label>
-                  <input id="house-name-yellow" type="text" required class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-                </div>
+                <div id="admin-houses-list" class="space-y-2"></div>
+                <p class="text-[11px] text-slate-500">
+                  Supports 2 to 8 houses or groups. Changes sync to Group Standings, TV Screen, Roster, and Official Scoring on save.
+                </p>
               </div>
 
               <div class="grid grid-cols-2 gap-4 pt-1">
@@ -2199,6 +2206,48 @@
               <p class="text-xs text-slate-500">
                 Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">ChestNo, Name, House, Category, Items</code>. Wrap multiple items in quotes (e.g. <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">"100m Sprint, Long Jump"</code>). Typing a Chest No. on Official Scoring auto-fills &amp; checks registration.
               </p>
+              <div id="roster-active-houses-hint" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600"></div>
+
+              <!-- Quick Add Student Row (Synced with Dynamic Houses Dropdown) -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <div class="text-[11px] font-semibold text-slate-600">Quick Add Student to Roster</div>
+                <div class="grid grid-cols-12 gap-2">
+                  <input
+                    id="roster-quick-chest"
+                    type="text"
+                    placeholder="Chest #"
+                    aria-label="Quick add student chest number"
+                    class="col-span-4 sm:col-span-3 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900"
+                  />
+                  <input
+                    id="roster-quick-name"
+                    type="text"
+                    placeholder="Student Name"
+                    aria-label="Quick add student name"
+                    class="col-span-8 sm:col-span-5 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                  />
+                  <select
+                    id="roster-quick-house"
+                    aria-label="Quick add student house"
+                    class="col-span-7 sm:col-span-4 min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-900"
+                  ></select>
+                  <input
+                    id="roster-quick-category"
+                    type="text"
+                    placeholder="Category (e.g. Senior Boys)"
+                    aria-label="Quick add student category"
+                    class="col-span-5 sm:col-span-8 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    id="btn-roster-quick-add"
+                    class="col-span-12 sm:col-span-4 min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+                  >
+                    + Add Student
+                  </button>
+                </div>
+              </div>
+
               <textarea
                 id="admin-csv-textarea"
                 rows="4"
@@ -3366,6 +3415,22 @@
       const SCHOOL_STORAGE_PREFIX = 'sports_meets_school_';
       const DEMO_SCHOOL_CODE = 'DEMOFEST';
 
+      const MIN_HOUSES = 2;
+      const MAX_HOUSES = 8;
+
+      const HOUSE_COLOR_OPTIONS = [
+        { key: 'red', label: 'Red', hex: '#DC2626' },
+        { key: 'blue', label: 'Blue', hex: '#2563EB' },
+        { key: 'green', label: 'Green', hex: '#16A34A' },
+        { key: 'yellow', label: 'Yellow', hex: '#CA8A04' },
+        { key: 'orange', label: 'Orange', hex: '#EA580C' },
+        { key: 'purple', label: 'Purple', hex: '#9333EA' },
+        { key: 'pink', label: 'Pink', hex: '#DB2777' },
+        { key: 'teal', label: 'Teal', hex: '#0D9488' },
+      ];
+
+      const DEFAULT_HOUSE_COLOR_ORDER = HOUSE_COLOR_OPTIONS.map((c) => c.key);
+
       const HOUSE_THEME = {
         red: {
           bar: 'bg-red-600',
@@ -3374,6 +3439,7 @@
           text: 'text-red-800',
           badge: 'bg-red-100 text-red-900 border-red-200',
           tvBar: 'bg-red-500',
+          hex: '#DC2626',
         },
         blue: {
           bar: 'bg-blue-600',
@@ -3382,6 +3448,7 @@
           text: 'text-blue-800',
           badge: 'bg-blue-100 text-blue-900 border-blue-200',
           tvBar: 'bg-blue-500',
+          hex: '#2563EB',
         },
         green: {
           bar: 'bg-emerald-600',
@@ -3390,6 +3457,7 @@
           text: 'text-emerald-800',
           badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
           tvBar: 'bg-emerald-500',
+          hex: '#16A34A',
         },
         yellow: {
           bar: 'bg-amber-500',
@@ -3398,8 +3466,204 @@
           text: 'text-amber-900',
           badge: 'bg-amber-100 text-amber-900 border-amber-200',
           tvBar: 'bg-amber-400',
+          hex: '#CA8A04',
+        },
+        orange: {
+          bar: 'bg-orange-500',
+          tint: 'bg-orange-50',
+          border: 'border-orange-200',
+          text: 'text-orange-800',
+          badge: 'bg-orange-100 text-orange-900 border-orange-200',
+          tvBar: 'bg-orange-500',
+          hex: '#EA580C',
+        },
+        purple: {
+          bar: 'bg-purple-600',
+          tint: 'bg-purple-50',
+          border: 'border-purple-200',
+          text: 'text-purple-800',
+          badge: 'bg-purple-100 text-purple-900 border-purple-200',
+          tvBar: 'bg-purple-500',
+          hex: '#9333EA',
+        },
+        pink: {
+          bar: 'bg-pink-600',
+          tint: 'bg-pink-50',
+          border: 'border-pink-200',
+          text: 'text-pink-800',
+          badge: 'bg-pink-100 text-pink-900 border-pink-200',
+          tvBar: 'bg-pink-500',
+          hex: '#DB2777',
+        },
+        teal: {
+          bar: 'bg-teal-600',
+          tint: 'bg-teal-50',
+          border: 'border-teal-200',
+          text: 'text-teal-800',
+          badge: 'bg-teal-100 text-teal-900 border-teal-200',
+          tvBar: 'bg-teal-500',
+          hex: '#0D9488',
         },
       };
+
+      function getHouseColorOption(colorKey) {
+        const norm = String(colorKey || '').trim().toLowerCase();
+        return HOUSE_COLOR_OPTIONS.find((opt) => opt.key === norm) || HOUSE_COLOR_OPTIONS[0];
+      }
+
+      function resolveHouseColorKey(houseOrId, houses = appState?.houses) {
+        const lookupConfig = (id) => {
+          if (!houses) return null;
+          if (Array.isArray(houses)) return houses.find((h) => h && h.id === id) || null;
+          return houses[id] || null;
+        };
+
+        const config =
+          typeof houseOrId === 'string'
+            ? lookupConfig(houseOrId)
+            : houseOrId && typeof houseOrId === 'object'
+              ? houseOrId
+              : null;
+
+        if (config) {
+          const rawKey = String(config.colorKey || '').trim().toLowerCase();
+          if (HOUSE_THEME[rawKey]) return rawKey;
+          const rawHex = String(config.color || '').trim().toLowerCase();
+          const byHex = HOUSE_COLOR_OPTIONS.find((opt) => opt.hex.toLowerCase() === rawHex);
+          if (byHex) return byHex.key;
+          const rawId = String(config.id || '').trim().toLowerCase();
+          if (HOUSE_THEME[rawId]) return rawId;
+        }
+
+        if (typeof houseOrId === 'string') {
+          const rawId = houseOrId.trim().toLowerCase();
+          if (HOUSE_THEME[rawId]) return rawId;
+        }
+
+        return 'red';
+      }
+
+      function getHouseTheme(houseOrId, houses = appState?.houses) {
+        const key = resolveHouseColorKey(houseOrId, houses);
+        return HOUSE_THEME[key] || HOUSE_THEME.red;
+      }
+
+      function getOrderedHouses(houses = appState?.houses) {
+        const list = Array.isArray(houses)
+          ? houses.filter((h) => Boolean(h && h.id))
+          : houses && typeof houses === 'object'
+            ? Object.entries(houses)
+                .filter(([, h]) => Boolean(h && typeof h === 'object'))
+                .map(([key, h]) => ({ ...h, id: h.id || key }))
+            : [];
+
+        if (list.length === 0) {
+          return [
+            { id: 'red', name: 'Red House', color: '#DC2626', colorKey: 'red', order: 0 },
+            { id: 'blue', name: 'Blue House', color: '#2563EB', colorKey: 'blue', order: 1 },
+            { id: 'green', name: 'Green House', color: '#16A34A', colorKey: 'green', order: 2 },
+            { id: 'yellow', name: 'Yellow House', color: '#CA8A04', colorKey: 'yellow', order: 3 },
+          ];
+        }
+
+        return list
+          .map((h, idx) => {
+            const colorKey = resolveHouseColorKey(h, null);
+            const colorOpt = getHouseColorOption(colorKey);
+            const defaultIdx = DEFAULT_HOUSE_COLOR_ORDER.indexOf(h.id);
+            const explicitOrder = typeof h.order === 'number' && Number.isFinite(h.order) ? h.order : null;
+            return {
+              ...h,
+              id: String(h.id).trim(),
+              name: String(h.name || '').trim() || `${colorOpt.label} House`,
+              colorKey,
+              color: colorOpt.hex,
+              order: explicitOrder !== null ? explicitOrder : defaultIdx !== -1 ? defaultIdx : 100 + idx,
+            };
+          })
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .map((h, idx) => ({ ...h, order: idx }));
+      }
+
+      function getDefaultMatchHousePair(houses = appState?.houses) {
+        const ordered = getOrderedHouses(houses);
+        const first = ordered[0]?.id || 'red';
+        const second = ordered[1]?.id || first;
+        return [first, second];
+      }
+
+      function createNewHouseDraft(existingHouses) {
+        if (!Array.isArray(existingHouses) || existingHouses.length >= MAX_HOUSES) return null;
+        const usedIds = new Set(existingHouses.map((h) => String(h.id || '').trim().toLowerCase()));
+        const usedColors = new Set(existingHouses.map((h) => resolveHouseColorKey(h, null)));
+        const pickedOption =
+          HOUSE_COLOR_OPTIONS.find((opt) => !usedColors.has(opt.key)) ||
+          HOUSE_COLOR_OPTIONS[existingHouses.length % HOUSE_COLOR_OPTIONS.length];
+
+        let nextId = pickedOption.key;
+        if (usedIds.has(nextId)) {
+          let suffix = existingHouses.length + 1;
+          while (usedIds.has(`group-${suffix}`)) {
+            suffix += 1;
+          }
+          nextId = `group-${suffix}`;
+        }
+
+        const usedNames = new Set(existingHouses.map((h) => String(h.name || '').trim().toLowerCase()));
+        const baseName = `${pickedOption.label} House`;
+        const nextName = usedNames.has(baseName.toLowerCase())
+          ? `Group ${existingHouses.length + 1}`
+          : baseName;
+
+        return {
+          id: nextId,
+          name: nextName,
+          color: pickedOption.hex,
+          colorKey: pickedOption.key,
+          order: existingHouses.length,
+        };
+      }
+
+      function normalizeHousesCollection(housesInput) {
+        const rawList = Array.isArray(housesInput) ? [...housesInput] : getOrderedHouses(housesInput);
+        const clamped = rawList.slice(0, MAX_HOUSES);
+        const result = {};
+        const seenIds = new Set();
+
+        clamped.forEach((item, idx) => {
+          const colorKey = resolveHouseColorKey(item, null);
+          const colorOpt = getHouseColorOption(colorKey);
+          let id = String(item.id || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]/g, '');
+          if (!id || seenIds.has(id)) {
+            id = !seenIds.has(colorKey) ? colorKey : `group-${idx + 1}`;
+            let suffix = idx + 1;
+            while (seenIds.has(id)) {
+              suffix += 1;
+              id = `group-${suffix}`;
+            }
+          }
+          seenIds.add(id);
+          const name = String(item.name || '').trim() || `${colorOpt.label} House`;
+          result[id] = {
+            id,
+            name,
+            color: colorOpt.hex,
+            colorKey,
+            order: idx,
+          };
+        });
+
+        while (Object.keys(result).length < MIN_HOUSES) {
+          const draft = createNewHouseDraft(Object.values(result));
+          if (!draft) break;
+          result[draft.id] = draft;
+        }
+
+        return result;
+      }
 
       // =======================================================================
       // 2. DEFAULT & SAMPLE SCHOOL DATA FACTORIES
@@ -3429,10 +3693,10 @@
           status,
           tickerMessage: `Welcome to ${name || 'Annual Sports & Games Meet'} — Athletes report to Call Room 15 minutes before your event.`,
           houses: {
-            red: { id: 'red', name: 'Red House', color: '#DC2626' },
-            blue: { id: 'blue', name: 'Blue House', color: '#2563EB' },
-            green: { id: 'green', name: 'Green House', color: '#16A34A' },
-            yellow: { id: 'yellow', name: 'Yellow House', color: '#CA8A04' },
+            red: { id: 'red', name: 'Red House', color: '#DC2626', colorKey: 'red', order: 0 },
+            blue: { id: 'blue', name: 'Blue House', color: '#2563EB', colorKey: 'blue', order: 1 },
+            green: { id: 'green', name: 'Green House', color: '#16A34A', colorKey: 'green', order: 2 },
+            yellow: { id: 'yellow', name: 'Yellow House', color: '#CA8A04', colorKey: 'yellow', order: 3 },
           },
           pointRules: {
             individual: [5, 3, 1],
@@ -3455,10 +3719,10 @@
           status,
           tickerMessage: 'Sub-Junior Boys 100m finalists report to Track Start Line · Football Final 2nd Half underway on Central Turf!',
           houses: {
-            red: { id: 'red', name: 'Red House', color: '#DC2626' },
-            blue: { id: 'blue', name: 'Blue House', color: '#2563EB' },
-            green: { id: 'green', name: 'Green House', color: '#16A34A' },
-            yellow: { id: 'yellow', name: 'Yellow House', color: '#CA8A04' },
+            red: { id: 'red', name: 'Red House', color: '#DC2626', colorKey: 'red', order: 0 },
+            blue: { id: 'blue', name: 'Blue House', color: '#2563EB', colorKey: 'blue', order: 1 },
+            green: { id: 'green', name: 'Green House', color: '#16A34A', colorKey: 'green', order: 2 },
+            yellow: { id: 'yellow', name: 'Yellow House', color: '#CA8A04', colorKey: 'yellow', order: 3 },
           },
           pointRules: {
             individual: [5, 3, 1],
@@ -3669,16 +3933,62 @@
         }
       }
 
-      function generateCsvTemplate() {
-        return [
-          'ChestNo,Name,House,Category,Items',
-          '101,Aarav Sharma,Red,Junior Boys,"100m Sprint, Long Jump"',
-          '102,Priya Nair,Blue,Senior Girls,"Shot Put, High Jump"',
-        ].join('\n');
+      function generateCsvTemplate(houses) {
+        const ordered = getOrderedHouses(houses || appState?.houses);
+        const sampleNames = [
+          { name: 'Aarav Sharma', category: 'Junior Boys', items: '"100m Sprint, Long Jump"' },
+          { name: 'Priya Nair', category: 'Senior Girls', items: '"Shot Put, High Jump"' },
+          { name: 'Kabir Khan', category: 'Senior Boys', items: '"400m Run, Football"' },
+          { name: 'Meera Iyer', category: 'Junior Girls', items: '"200m Sprint, Long Jump"' },
+          { name: 'Rohan Verma', category: 'Sub-Junior Boys', items: '"100m Sprint"' },
+          { name: 'Diya Nair', category: 'Sub-Junior Girls', items: '"100m Sprint"' },
+          { name: 'Vivaan Gupta', category: 'Senior Boys', items: '"Discus Throw"' },
+          { name: 'Ananya Rao', category: 'Senior Girls', items: '"4x100m Relay"' },
+        ];
+        const rows = ordered.map((h, idx) => {
+          const sample = sampleNames[idx % sampleNames.length];
+          const cleanHouse = h.name.includes(',') ? `"${h.name.replace(/"/g, '""')}"` : h.name;
+          return `${101 + idx},${sample.name},${cleanHouse},${sample.category},${sample.items}`;
+        });
+        return ['ChestNo,Name,House,Category,Items', ...rows].join('\n');
       }
 
-      function normalizeHouseId(raw) {
+      function normalizeHouseId(raw, houses = appState?.houses) {
         const val = String(raw || '').trim().toLowerCase();
+        if (!val) return null;
+
+        if (houses) {
+          const ordered = getOrderedHouses(houses);
+          const stripSuffix = (s) =>
+            String(s || '')
+              .trim()
+              .toLowerCase()
+              .replace(/\s+(house|group|team)$/i, '')
+              .trim();
+          const valStripped = stripSuffix(val);
+
+          const exactMatch = ordered.find(
+            (h) => h.id.toLowerCase() === val || h.name.toLowerCase() === val
+          );
+          if (exactMatch) return exactMatch.id;
+
+          const strippedMatch = ordered.find(
+            (h) => stripSuffix(h.name) === valStripped || h.id.toLowerCase() === valStripped
+          );
+          if (strippedMatch) return strippedMatch.id;
+
+          const colorAlias = valStripped === 'gold' ? 'yellow' : valStripped;
+          const colorMatches = ordered.filter((h) => resolveHouseColorKey(h, null) === colorAlias);
+          if (colorMatches.length === 1) return colorMatches[0].id;
+
+          const prefixMatch = ordered.find((h) => {
+            const hShort = stripSuffix(h.name);
+            return val.startsWith(`${h.id.toLowerCase()} `) || (hShort && val.startsWith(`${hShort} `));
+          });
+          if (prefixMatch) return prefixMatch.id;
+          return null;
+        }
+
         if (val === 'red' || val.startsWith('red ')) return 'red';
         if (val === 'blue' || val.startsWith('blue ')) return 'blue';
         if (val === 'green' || val.startsWith('green ')) return 'green';
@@ -4136,8 +4446,8 @@
             }
           : effective === 'team' || effective === 'cricket'
             ? {
-                teamAHouse: 'red',
-                teamBHouse: 'blue',
+                teamAHouse: getDefaultMatchHousePair(appState?.houses)[0],
+                teamBHouse: getDefaultMatchHousePair(appState?.houses)[1],
                 scoreA: 0,
                 scoreB: 0,
                 ...(effective === 'cricket' ? { wicketsA: 0, wicketsB: 0, oversA: '0.0', oversB: '0.0' } : {}),
@@ -4246,7 +4556,7 @@
         });
       }
 
-      function parseStudentCsv(csvText) {
+      function parseStudentCsv(csvText, houses = appState?.houses) {
         const lines = String(csvText || '')
           .split(/\r?\n/)
           .map((l) => l.trim())
@@ -4262,7 +4572,7 @@
           }
           const chestNo = parts[0];
           const name = parts[1];
-          const house = normalizeHouseId(parts[2]);
+          const house = normalizeHouseId(parts[2], houses);
           const category = parts[3] || 'Open';
           const rawItems = parts.length > 5 ? parts.slice(4).join(',') : parts[4] || '';
           const items = parseItemsList(rawItems);
@@ -4276,12 +4586,11 @@
       }
 
       function computeHouseStandings(state) {
-        const totals = {
-          red: { ...state.houses.red, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-          blue: { ...state.houses.blue, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-          green: { ...state.houses.green, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-          yellow: { ...state.houses.yellow, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 },
-        };
+        const orderedHouses = getOrderedHouses(state?.houses);
+        const totals = {};
+        for (const h of orderedHouses) {
+          totals[h.id] = { ...h, points: 0, gold: 0, silver: 0, bronze: 0, rank: 1 };
+        }
 
         for (const ev of state.events) {
           if (ev.status !== 'FINISHED') continue;
@@ -4299,7 +4608,8 @@
           if (b.points !== a.points) return b.points - a.points;
           if (b.gold !== a.gold) return b.gold - a.gold;
           if (b.silver !== a.silver) return b.silver - a.silver;
-          return b.bronze - a.bronze;
+          if (b.bronze !== a.bronze) return b.bronze - a.bronze;
+          return (a.order ?? 0) - (b.order ?? 0);
         });
 
         return sorted.map((h, i) => ({ ...h, rank: i + 1 }));
@@ -4791,8 +5101,8 @@
                 periodLabel: 'Scheduled',
               }
             : {
-                teamAHouse: 'red',
-                teamBHouse: 'blue',
+                teamAHouse: getDefaultMatchHousePair(appState?.houses)[0],
+                teamBHouse: getDefaultMatchHousePair(appState?.houses)[1],
                 scoreA: 0,
                 scoreB: 0,
                 ...(effective === 'cricket' ? { wicketsA: 0, wicketsB: 0, oversA: '0.0', oversB: '0.0' } : {}),
@@ -5103,7 +5413,14 @@
       function groupStudentsByHouseForModal(students, options = {}) {
         const catFilter = String(options.categoryFilter || '').trim().toLowerCase();
         const rawQuery = String(options.searchQuery || '').trim().toLowerCase().replace(/^#+/, '').trim();
-        const grouped = { red: [], blue: [], green: [], yellow: [] };
+        const houseKeys =
+          Array.isArray(options.houseIds) && options.houseIds.length > 0
+            ? options.houseIds.map((h) => String(h || '').trim().toLowerCase()).filter(Boolean)
+            : getOrderedHouses(appState?.houses).map((h) => h.id.toLowerCase());
+        const grouped = {};
+        houseKeys.forEach((h) => {
+          grouped[h] = [];
+        });
 
         for (const s of students || []) {
           const h = String(s.house || '').trim().toLowerCase();
@@ -5122,7 +5439,7 @@
           grouped[h].push(s);
         }
 
-        ['red', 'blue', 'green', 'yellow'].forEach((h) => {
+        Object.keys(grouped).forEach((h) => {
           grouped[h].sort((a, b) =>
             String(a.chestNo || '').localeCompare(String(b.chestNo || ''), undefined, { numeric: true })
           );
@@ -5516,7 +5833,7 @@
         const houseBadge = document.getElementById('tv-goal-house');
         const scorerEl = document.getElementById('tv-goal-scorer');
         const scorelineEl = document.getElementById('tv-goal-scoreline');
-        const theme = HOUSE_THEME[goal.houseId] || HOUSE_THEME.red;
+        const theme = getHouseTheme(goal.houseId, appState.houses);
 
         houseBadge.className = `px-4 py-1.5 rounded-xl ${theme.bar} text-white text-lg sm:text-2xl font-extrabold tracking-tight shadow-md`;
         houseBadge.textContent = goal.houseName;
@@ -5968,6 +6285,8 @@
 
         errEl.classList.add('hidden');
         activeSchoolCode = code;
+        adminHouseDraftDirty = false;
+        adminDraftHouses = [];
         resetStandingsAnimationCache();
         localStorage.setItem(LAST_CODE_STORAGE_KEY, code);
 
@@ -6148,7 +6467,7 @@
           syncScoringSelector();
           renderScoringLiveTabulation();
         } else if (view === 'admin') {
-          populateAdminForms();
+          populateAdminForms({ resetHouseDraft: true });
         } else if (view === 'tv') {
           tvTrackedEventsSnapshot = cloneEventsSnapshot(appState.events);
           document.getElementById('tv-goal-overlay')?.classList.add('hidden');
@@ -6484,6 +6803,15 @@
       function renderHouseLeaderboard() {
         const standings = computeHouseStandings(appState);
         const grid = document.getElementById('house-leaderboard-grid');
+        if (grid) {
+          const lgColsClass =
+            standings.length <= 2
+              ? 'lg:grid-cols-2'
+              : standings.length === 3 || standings.length === 5 || standings.length === 6
+                ? 'lg:grid-cols-3'
+                : 'lg:grid-cols-4';
+          grid.className = `grid grid-cols-1 sm:grid-cols-2 ${lgColsClass} gap-4 items-start`;
+        }
         const finishedCount = appState.events.filter((e) => e.status === 'FINISHED').length;
         document.getElementById('home-summary-counts').textContent =
           `${appState.events.length} Events · ${finishedCount} Completed`;
@@ -6503,7 +6831,7 @@
         const renderCardsHtml = () => {
           grid.innerHTML = standings
             .map((h) => {
-              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const theme = getHouseTheme(h, appState.houses);
               const isLeader = h.rank === 1 && topPoints > 0;
               const isExpanded = expandedHouseIds.has(h.id);
               const breakdown = computeHousePointBreakdown(appState, h.id);
@@ -6782,8 +7110,8 @@
             if (ev.status === 'LIVE' && effectiveType === 'cricket' && ev.liveMatch) {
               const hA = appState.houses[ev.liveMatch.teamAHouse]?.name || ev.liveMatch.teamAHouse;
               const hB = appState.houses[ev.liveMatch.teamBHouse]?.name || ev.liveMatch.teamBHouse;
-              const tA = HOUSE_THEME[ev.liveMatch.teamAHouse] || HOUSE_THEME.red;
-              const tB = HOUSE_THEME[ev.liveMatch.teamBHouse] || HOUSE_THEME.blue;
+              const tA = getHouseTheme(ev.liveMatch.teamAHouse, appState.houses);
+              const tB = getHouseTheme(ev.liveMatch.teamBHouse, appState.houses);
               const cricketA = formatCricketScore(ev.liveMatch.scoreA, ev.liveMatch.wicketsA, ev.liveMatch.oversA ?? '0.0');
               const cricketB = formatCricketScore(ev.liveMatch.scoreB, ev.liveMatch.wicketsB, ev.liveMatch.oversB ?? '0.0');
               bodyHtml = `
@@ -6812,8 +7140,8 @@
             } else if (ev.status === 'LIVE' && effectiveType === 'team' && ev.liveMatch) {
               const hA = appState.houses[ev.liveMatch.teamAHouse]?.name || ev.liveMatch.teamAHouse;
               const hB = appState.houses[ev.liveMatch.teamBHouse]?.name || ev.liveMatch.teamBHouse;
-              const tA = HOUSE_THEME[ev.liveMatch.teamAHouse] || HOUSE_THEME.red;
-              const tB = HOUSE_THEME[ev.liveMatch.teamBHouse] || HOUSE_THEME.blue;
+              const tA = getHouseTheme(ev.liveMatch.teamAHouse, appState.houses);
+              const tB = getHouseTheme(ev.liveMatch.teamBHouse, appState.houses);
               const statusDisplay = formatLiveMatchStatusDisplay(ev.liveMatch);
               const timeline = Array.isArray(ev.liveMatch.timeline) ? ev.liveMatch.timeline : [];
               const itemsA = timeline.filter((item) => item.side === 'A');
@@ -6864,7 +7192,7 @@
                 .sort((a, b) => a.place - b.place)
                 .map((w, idx) => {
                   const hName = appState.houses[w.house]?.name || w.house || '—';
-                  const theme = HOUSE_THEME[w.house] || HOUSE_THEME.red;
+                  const theme = getHouseTheme(w.house, appState.houses);
                   const medalLabel = w.place === 1 ? '1st' : w.place === 2 ? '2nd' : '3rd';
                   const medalTone =
                     w.place === 1
@@ -6988,7 +7316,7 @@
             .map((a, idx) => {
               const key = getAthleteStandingKey(a);
               const hName = appState.houses[a.house]?.name || a.house;
-              const theme = HOUSE_THEME[a.house] || HOUSE_THEME.red;
+              const theme = getHouseTheme(a.house, appState.houses);
               const delta = diffMap[key] || {
                 changed: false,
                 rankDelta: 0,
@@ -7125,7 +7453,7 @@
                 const key = getAthleteStandingKey(a);
                 const hName = appState.houses[a.house]?.name || a.house;
                 const shortHouse = hName.replace(/\s+House$/i, '');
-                const theme = HOUSE_THEME[a.house] || HOUSE_THEME.red;
+                const theme = getHouseTheme(a.house, appState.houses);
                 const delta = diffMap[key] || {
                   changed: false,
                   rankDelta: 0,
@@ -7210,7 +7538,7 @@
         const renderGroupRows = () => {
           tbody.innerHTML = standings
             .map((h) => {
-              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const theme = getHouseTheme(h, appState.houses);
               const isLeader = h.rank === 1 && h.points > 0;
               const targetPct = h.points > 0 ? Math.max(8, Math.round((h.points / maxPts) * 100)) : 0;
               nextWidths[h.id] = targetPct;
@@ -7541,9 +7869,11 @@
       }
 
       function populateHouseSelectOptions() {
-        const houseIds = ['red', 'blue', 'green', 'yellow'];
-        const optionsHtml = houseIds
-          .map((id) => `<option value="${id}">${escapeHtml(appState.houses[id].name)}</option>`)
+        const orderedHouses = getOrderedHouses(appState.houses);
+        const orderedIds = orderedHouses.map((h) => h.id);
+        const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+        const optionsHtml = orderedHouses
+          .map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`)
           .join('');
 
         [1, 2, 3].forEach((place) => {
@@ -7551,16 +7881,17 @@
           if (sel) {
             const prev = sel.value;
             sel.innerHTML = `<option value="">Select House</option>${optionsHtml}`;
-            if (prev) sel.value = prev;
+            if (prev && orderedIds.includes(prev)) sel.value = prev;
           }
         });
 
         ['team-a-house', 'team-b-house', 'cricket-a-house', 'cricket-b-house'].forEach((id, idx) => {
           const sel = document.getElementById(id);
           if (sel) {
-            const prev = sel.value || (idx % 2 === 0 ? 'red' : 'blue');
+            const fallback = idx % 2 === 0 ? defaultA : defaultB;
+            const prev = sel.value && orderedIds.includes(sel.value) ? sel.value : fallback;
             sel.innerHTML = optionsHtml;
-            sel.value = prev;
+            if (prev) sel.value = prev;
           }
         });
 
@@ -7569,9 +7900,16 @@
           if (thirdSel) {
             const prev = thirdSel.value;
             thirdSel.innerHTML = `<option value="">None / Not Awarded</option>${optionsHtml}`;
-            if (prev) thirdSel.value = prev;
+            if (prev && orderedIds.includes(prev)) thirdSel.value = prev;
           }
         });
+
+        const quickRosterSel = document.getElementById('roster-quick-house');
+        if (quickRosterSel) {
+          const prev = quickRosterSel.value;
+          quickRosterSel.innerHTML = optionsHtml;
+          quickRosterSel.value = prev && orderedIds.includes(prev) ? prev : orderedIds[0] || '';
+        }
       }
 
       function syncScoringSelector(options = {}) {
@@ -8136,7 +8474,8 @@
 
         const ev = appState.events.find((x) => x.id === selectedEventId);
         const houseSelect = document.getElementById(s === 'B' ? 'team-b-house' : 'team-a-house');
-        const houseId = houseSelect?.value || (s === 'B' ? 'blue' : 'red');
+        const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+        const houseId = houseSelect?.value || (s === 'B' ? defaultB : defaultA);
         const houseName = appState.houses[houseId]?.name || houseId;
         const category = ev?.category || '';
         const participantIds = ev?.participantIds || [];
@@ -8384,9 +8723,11 @@
         updatePodiumModeUI(isHouseOnlyPodium, ev);
         updateIndividualLiveToggleButton(ev);
 
-        const live = ev.liveMatch || {
-          teamAHouse: 'red',
-          teamBHouse: 'blue',
+        const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+        const validHouseIds = new Set(getOrderedHouses(appState.houses).map((h) => h.id));
+        const rawLive = ev.liveMatch || {
+          teamAHouse: defaultA,
+          teamBHouse: defaultB,
           scoreA: 0,
           scoreB: 0,
           wicketsA: 0,
@@ -8395,6 +8736,12 @@
           oversB: '0.0',
           periodLabel: 'Live Match',
         };
+        const resolvedTeamA = validHouseIds.has(rawLive.teamAHouse) ? rawLive.teamAHouse : defaultA;
+        let resolvedTeamB = validHouseIds.has(rawLive.teamBHouse) ? rawLive.teamBHouse : defaultB;
+        if (resolvedTeamB === resolvedTeamA) {
+          resolvedTeamB = getOrderedHouses(appState.houses).find((h) => h.id !== resolvedTeamA)?.id || defaultB;
+        }
+        const live = { ...rawLive, teamAHouse: resolvedTeamA, teamBHouse: resolvedTeamB };
         const periodEditable = getEditablePeriodValue(live.periodLabel);
         document.getElementById('team-a-house').value = live.teamAHouse;
         document.getElementById('team-b-house').value = live.teamBHouse;
@@ -8519,15 +8866,16 @@
           return;
         }
 
-        const teamAHouse = live?.teamAHouse || 'red';
-        const teamBHouse = live?.teamBHouse || 'blue';
+        const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+        const teamAHouse = live?.teamAHouse || defaultA;
+        const teamBHouse = live?.teamBHouse || defaultB;
         listEl.innerHTML = timeline
           .slice()
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
           .map((item) => {
             const houseId = item.side === 'A' ? teamAHouse : teamBHouse;
             const houseName = appState.houses[houseId]?.name || houseId;
-            const theme = HOUSE_THEME[houseId] || HOUSE_THEME.red;
+            const theme = getHouseTheme(houseId, appState.houses);
             return `
               <div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -8716,8 +9064,9 @@
       async function logOneTapMatchEvent(side, kind) {
         const ev = appState.events.find((x) => x.id === selectedEventId);
         if (!ev) return;
-        const teamAHouse = document.getElementById('team-a-house').value || 'red';
-        const teamBHouse = document.getElementById('team-b-house').value || 'blue';
+        const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+        const teamAHouse = document.getElementById('team-a-house').value || defaultA;
+        const teamBHouse = document.getElementById('team-b-house').value || defaultB;
         if (teamAHouse === teamBHouse) {
           const errEl = document.getElementById('team-error');
           errEl.textContent = 'Select two different Houses for Team A and Team B.';
@@ -8751,7 +9100,116 @@
       // =======================================================================
       // 9. SCHOOL ADMIN PANEL RENDERING & ACTIONS
       // =======================================================================
-      function populateAdminForms() {
+      let adminDraftHouses = [];
+      let adminHouseDraftDirty = false;
+
+      function renderAdminHousesEditor() {
+        const listEl = document.getElementById('admin-houses-list');
+        const countEl = document.getElementById('admin-houses-count');
+        const addBtn = document.getElementById('btn-add-house');
+        if (!listEl) return;
+
+        const count = adminDraftHouses.length;
+        const canRemove = count > MIN_HOUSES;
+        const canAdd = count < MAX_HOUSES;
+
+        if (countEl) {
+          countEl.textContent = `${count} / ${MAX_HOUSES}`;
+        }
+        if (addBtn) {
+          addBtn.disabled = !canAdd;
+          addBtn.title = canAdd ? 'Add a new house or group' : `Maximum ${MAX_HOUSES} houses reached`;
+        }
+
+        listEl.innerHTML = adminDraftHouses
+          .map((house, idx) => {
+            const colorKey = resolveHouseColorKey(house);
+            const theme = HOUSE_THEME[colorKey] || HOUSE_THEME.red;
+            const colorOptionsHtml = HOUSE_COLOR_OPTIONS.map(
+              (opt) =>
+                `<option value="${opt.key}"${opt.key === colorKey ? ' selected' : ''}>${escapeHtml(opt.label)}</option>`
+            ).join('');
+            return `
+              <div
+                data-admin-house-row="${idx}"
+                class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50/70"
+              >
+                <span
+                  data-house-dot-idx="${idx}"
+                  class="w-3.5 h-3.5 rounded-full shrink-0 ring-2 ring-white shadow-xs ${theme.bar}"
+                  aria-hidden="true"
+                ></span>
+                <select
+                  data-house-color-idx="${idx}"
+                  aria-label="Color for house ${idx + 1}"
+                  class="min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 shrink-0 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                >
+                  ${colorOptionsHtml}
+                </select>
+                <input
+                  type="text"
+                  required
+                  data-house-name-idx="${idx}"
+                  value="${escapeHtml(house.name || '')}"
+                  placeholder="House / Group Name"
+                  aria-label="Name for house ${idx + 1}"
+                  class="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+                <button
+                  type="button"
+                  data-remove-house-idx="${idx}"
+                  ${canRemove ? '' : 'disabled'}
+                  aria-label="Remove ${escapeHtml(house.name || `House ${idx + 1}`)}"
+                  title="${canRemove ? 'Remove house' : `Minimum ${MIN_HOUSES} houses required`}"
+                  class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-slate-500 font-bold text-sm inline-flex items-center justify-center shrink-0 transition-colors disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-slate-200 disabled:hover:text-slate-500"
+                >
+                  ✕
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderRosterHouseControls() {
+        const orderedHouses = getOrderedHouses(appState.houses);
+        const hintEl = document.getElementById('roster-active-houses-hint');
+        if (hintEl) {
+          hintEl.innerHTML =
+            `<span class="font-semibold text-slate-500 mr-0.5">Active Houses:</span>` +
+            orderedHouses
+              .map((h) => {
+                const theme = getHouseTheme(h, appState.houses);
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${theme.badge}">
+                    <span class="w-2 h-2 rounded-full ${theme.bar}" aria-hidden="true"></span>
+                    <span>${escapeHtml(h.name)}</span>
+                  </span>
+                `;
+              })
+              .join('');
+        }
+
+        const quickSel = document.getElementById('roster-quick-house');
+        if (quickSel) {
+          const prev = quickSel.value;
+          const orderedIds = orderedHouses.map((h) => h.id);
+          quickSel.innerHTML = orderedHouses
+            .map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`)
+            .join('');
+          quickSel.value = prev && orderedIds.includes(prev) ? prev : orderedIds[0] || '';
+        }
+
+        const csvTextarea = document.getElementById('admin-csv-textarea');
+        if (csvTextarea && orderedHouses.length >= 2) {
+          csvTextarea.placeholder =
+            `101, Aarav Sharma, ${orderedHouses[0].name}, Junior Boys, "100m Sprint, Long Jump"\n` +
+            `102, Priya Nair, ${orderedHouses[1].name}, Senior Girls, "Shot Put, High Jump"`;
+        }
+      }
+
+      function populateAdminForms(options = {}) {
+        const { resetHouseDraft = false } = options;
         const meta = masterRegistry.schools[activeSchoolCode];
         document.getElementById('admin-school-name').value = appState.schoolName;
         document.getElementById('admin-ticker-msg').value = appState.tickerMessage;
@@ -8761,10 +9219,12 @@
         if (adminPinEl) adminPinEl.textContent = meta?.adminPin || appState.adminPin || '—';
         if (officialPinEl) officialPinEl.textContent = meta?.officialPin || appState.officialPin || '—';
 
-        document.getElementById('house-name-red').value = appState.houses.red.name;
-        document.getElementById('house-name-blue').value = appState.houses.blue.name;
-        document.getElementById('house-name-green').value = appState.houses.green.name;
-        document.getElementById('house-name-yellow').value = appState.houses.yellow.name;
+        if (resetHouseDraft || !adminHouseDraftDirty || adminDraftHouses.length === 0) {
+          adminDraftHouses = getOrderedHouses(appState.houses).map((h) => ({ ...h }));
+          adminHouseDraftDirty = false;
+        }
+        renderAdminHousesEditor();
+        renderRosterHouseControls();
 
         document.getElementById('pts-ind-1').value = appState.pointRules.individual[0];
         document.getElementById('pts-ind-2').value = appState.pointRules.individual[1];
@@ -8992,9 +9452,17 @@
         document.getElementById('edit-event-venue').value = ev.venue;
         document.getElementById('edit-event-status').value = ev.status;
 
-        const houseOpts = ['red', 'blue', 'green', 'yellow']
-          .map((id) => `<option value="${id}">${escapeHtml(appState.houses[id].name)}</option>`)
-          .join('');
+        const orderedHouses = getOrderedHouses(appState.houses);
+        const existingHouseIds = new Set(orderedHouses.map((h) => h.id));
+        const extraWinnerHouses = (ev.winners || [])
+          .map((w) => w?.house)
+          .filter((id) => id && !existingHouseIds.has(id));
+        const houseOpts = [
+          ...orderedHouses.map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`),
+          ...Array.from(new Set(extraWinnerHouses)).map(
+            (id) => `<option value="${escapeHtml(id)}">${escapeHtml(id)} (archived)</option>`
+          ),
+        ].join('');
 
         const fieldsWrap = document.getElementById('edit-winners-fields');
         fieldsWrap.innerHTML = [1, 2, 3]
@@ -9090,16 +9558,18 @@
           countEl.textContent = `${total} ${total === 1 ? 'participant' : 'participants'} selected`;
         }
 
+        const orderedHouses = getOrderedHouses(appState.houses);
+        const houseOrder = orderedHouses.map((h) => h.id);
         const grouped = groupStudentsByHouseForModal(appState.students, {
           searchQuery,
           categoryFilter,
+          houseIds: houseOrder,
         });
 
-        const houseOrder = ['red', 'blue', 'green', 'yellow'];
         container.innerHTML = houseOrder
           .map((houseId) => {
             const houseName = appState.houses[houseId]?.name || houseId;
-            const theme = HOUSE_THEME[houseId] || HOUSE_THEME.red;
+            const theme = getHouseTheme(houseId, appState.houses);
             const students = grouped[houseId] || [];
             const selectedInHouse = students.filter((s) =>
               participantsModalDraftSet.has(String(s.chestNo || '').trim())
@@ -9207,10 +9677,22 @@
         const nextWidths = {};
         const isTvVisible = currentView === 'tv';
 
+        const count = standings.length;
+        const containerGapClass = count >= 7 ? 'space-y-2' : count >= 5 ? 'space-y-2.5' : 'space-y-4';
+        const rowGapClass = count >= 7 ? 'space-y-1' : 'space-y-1.5';
+        const nameSizeClass =
+          count >= 7 ? 'text-sm sm:text-base' : count >= 5 ? 'text-base sm:text-lg' : 'text-lg sm:text-xl';
+        const pointsSizeClass =
+          count >= 7 ? 'text-lg sm:text-xl' : count >= 5 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
+        const barHeightClass = count >= 7 ? 'h-2.5' : count >= 5 ? 'h-3' : 'h-4';
+        if (tvBarsEl) {
+          tvBarsEl.className = `${containerGapClass} my-auto overflow-y-auto pr-1`;
+        }
+
         const renderTvBars = () => {
           tvBarsEl.innerHTML = standings
             .map((h) => {
-              const theme = HOUSE_THEME[h.id] || HOUSE_THEME.red;
+              const theme = getHouseTheme(h, appState.houses);
               const widthPct = Math.max(8, Math.round((h.points / maxPts) * 100));
               nextWidths[h.id] = widthPct;
               const startWidthPct =
@@ -9231,25 +9713,25 @@
                     ? `<span class="standings-delta-cue font-mono text-xs font-bold text-rose-400">▼${Math.abs(delta.rankDelta)}</span>`
                     : '';
               return `
-                <div data-tv-house-id="${h.id}" class="space-y-1.5">
+                <div data-tv-house-id="${escapeHtml(h.id)}" class="${rowGapClass}">
                   <div class="flex items-baseline justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="font-mono text-sm font-bold text-slate-400">#${h.rank}</span>
+                      <span class="font-mono text-xs sm:text-sm font-bold text-slate-400">#${h.rank}</span>
                       ${tvRankShift}
-                      <span class="text-lg sm:text-xl font-extrabold text-white truncate">${escapeHtml(h.name)}</span>
+                      <span class="${nameSizeClass} font-extrabold text-white truncate">${escapeHtml(h.name)}</span>
                       ${isLeader ? '<span aria-label="Leader">👑</span>' : ''}
                     </div>
                     <div class="flex items-baseline gap-3 shrink-0">
-                      <span class="font-mono text-xs text-slate-400 tabular-nums">${h.gold}G · ${h.silver}S · ${h.bronze}B</span>
+                      <span class="font-mono text-[11px] sm:text-xs text-slate-400 tabular-nums">${h.gold}G · ${h.silver}S · ${h.bronze}B</span>
                       <span
-                        data-tv-house-points="${h.id}"
-                        class="font-mono text-2xl sm:text-3xl font-extrabold text-white tabular-nums${delta.pointsDelta !== 0 ? ' standings-points-bump' : ''}"
+                        data-tv-house-points="${escapeHtml(h.id)}"
+                        class="font-mono ${pointsSizeClass} font-extrabold text-white tabular-nums${delta.pointsDelta !== 0 ? ' standings-points-bump' : ''}"
                       >${h.points}</span>
                     </div>
                   </div>
-                  <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <div class="${barHeightClass} w-full bg-slate-800 rounded-full overflow-hidden">
                     <div
-                      data-tv-bar="${h.id}"
+                      data-tv-bar="${escapeHtml(h.id)}"
                       data-target-width="${widthPct}"
                       class="h-full ${theme.tvBar} standings-bar-fill rounded-full"
                       style="width: ${startWidthPct}%"
@@ -9394,8 +9876,8 @@
             const lm = currentLive.liveMatch;
             const hA = appState.houses[lm.teamAHouse]?.name || lm.teamAHouse;
             const hB = appState.houses[lm.teamBHouse]?.name || lm.teamBHouse;
-            const tA = HOUSE_THEME[lm.teamAHouse] || HOUSE_THEME.red;
-            const tB = HOUSE_THEME[lm.teamBHouse] || HOUSE_THEME.blue;
+            const tA = getHouseTheme(lm.teamAHouse, appState.houses);
+            const tB = getHouseTheme(lm.teamBHouse, appState.houses);
             const rawPeriod = String(lm.periodLabel || '').trim();
             const showPeriod =
               rawPeriod && !['live match', 'live cricket', 'scheduled'].includes(rawPeriod.toLowerCase());
@@ -9445,8 +9927,8 @@
             const lm = currentLive.liveMatch;
             const hA = appState.houses[lm.teamAHouse]?.name || lm.teamAHouse;
             const hB = appState.houses[lm.teamBHouse]?.name || lm.teamBHouse;
-            const tA = HOUSE_THEME[lm.teamAHouse] || HOUSE_THEME.red;
-            const tB = HOUSE_THEME[lm.teamBHouse] || HOUSE_THEME.blue;
+            const tA = getHouseTheme(lm.teamAHouse, appState.houses);
+            const tB = getHouseTheme(lm.teamBHouse, appState.houses);
             const statusDisplay = formatLiveMatchStatusDisplay(lm);
             const showStatus =
               statusDisplay && !['live match', 'scheduled'].includes(statusDisplay.toLowerCase());
@@ -9558,7 +10040,7 @@
           .sort((a, b) => a.place - b.place)
           .map((w, idx) => {
             const hName = appState.houses[w.house]?.name || w.house;
-            const theme = HOUSE_THEME[w.house] || HOUSE_THEME.red;
+            const theme = getHouseTheme(w.house, appState.houses);
             const label = w.place === 1 ? '1ST GOLD' : w.place === 2 ? '2ND SILVER' : '3RD BRONZE';
             const badgeColor =
               w.place === 1
@@ -9660,7 +10142,10 @@
       }
 
       function spawnConfetti() {
-        const colors = ['#F59E0B', '#EF4444', '#3B82F6', '#10B981', '#FBBF24'];
+        const dynamicColors = getOrderedHouses(appState.houses)
+          .map((h) => h.color)
+          .filter(Boolean);
+        const colors = Array.from(new Set(['#F59E0B', ...dynamicColors, '#FBBF24']));
         for (let i = 0; i < 36; i++) {
           const piece = document.createElement('div');
           piece.className = 'confetti-piece';
@@ -9779,11 +10264,12 @@
         renderHouseLeaderboard();
         renderEventsAndAthletes();
         renderPrintSheet();
+        populateHouseSelectOptions();
         if (currentView === 'scoring') {
           syncScoringSelector({ preserveInputs: true });
           renderScoringLiveTabulation();
         }
-        if (currentView === 'admin') populateAdminForms();
+        if (currentView === 'admin') populateAdminForms({ resetHouseDraft: false });
         if (currentView === 'tv') renderTvScreen();
         refreshIcons();
       }
@@ -10529,9 +11015,10 @@
         const syncTeamPeriodLive = (periodLabel) => {
           const ev = appState.events.find((x) => x.id === selectedEventId);
           if (!ev || ev.status !== 'LIVE') return;
+          const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
           const current = ev.liveMatch || {
-            teamAHouse: document.getElementById('team-a-house').value || 'red',
-            teamBHouse: document.getElementById('team-b-house').value || 'blue',
+            teamAHouse: document.getElementById('team-a-house').value || defaultA,
+            teamBHouse: document.getElementById('team-b-house').value || defaultB,
             scoreA: 0,
             scoreB: 0,
             clockElapsedMs: 0,
@@ -10683,7 +11170,8 @@
             }
 
             const ev = appState.events.find((x) => x.id === selectedEventId);
-            const houseId = houseSelect?.value || (side === 'B' ? 'blue' : 'red');
+            const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+            const houseId = houseSelect?.value || (side === 'B' ? defaultB : defaultA);
             const houseCandidates = filterHousePlayersForTagger(appState.students, houseId, ev?.category, '', {
               participantIds: ev?.participantIds,
               showAllHouse: inlineTaggerState[side].showAllHouse,
@@ -10761,18 +11249,21 @@
           const winScore = scoreA > scoreB ? `${scoreA} - ${scoreB}` : `${scoreB} - ${scoreA}`;
           const loseScore = scoreA > scoreB ? `${scoreB} - ${scoreA}` : `${scoreA} - ${scoreB}`;
 
+          const firstHouseName = appState.houses[firstHouse]?.name || firstHouse;
+          const secondHouseName = appState.houses[secondHouse]?.name || secondHouse;
+          const thirdHouseName = thirdHouse ? appState.houses[thirdHouse]?.name || thirdHouse : '';
           const winners = [
             {
               place: 1,
               chestNo: '',
-              name: appState.houses[firstHouse].name,
+              name: firstHouseName,
               house: firstHouse,
               metric: winScore,
             },
             {
               place: 2,
               chestNo: '',
-              name: appState.houses[secondHouse].name,
+              name: secondHouseName,
               house: secondHouse,
               metric: loseScore,
             },
@@ -10782,7 +11273,7 @@
             winners.push({
               place: 3,
               chestNo: '',
-              name: appState.houses[thirdHouse].name,
+              name: thirdHouseName,
               house: thirdHouse,
               metric: 'Bronze',
             });
@@ -10823,7 +11314,7 @@
             },
             true
           );
-          showToast(`Match finished! ${appState.houses[firstHouse].name} wins.`);
+          showToast(`Match finished! ${firstHouseName} wins.`);
         });
 
         // Cricket Match Live Score Controls
@@ -10866,8 +11357,9 @@
         const syncCricketInputLive = () => {
           const ev = appState.events.find((x) => x.id === selectedEventId);
           if (!ev) return;
-          const teamAHouse = document.getElementById('cricket-a-house').value || 'red';
-          const teamBHouse = document.getElementById('cricket-b-house').value || 'blue';
+          const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
+          const teamAHouse = document.getElementById('cricket-a-house').value || defaultA;
+          const teamBHouse = document.getElementById('cricket-b-house').value || defaultB;
           const oversA = document.getElementById('cricket-a-overs').value.trim() || '0.0';
           const oversB = document.getElementById('cricket-b-overs').value.trim() || '0.0';
           const periodLabel = document.getElementById('cricket-period-input').value.trim() || 'Live Cricket';
@@ -10977,18 +11469,21 @@
             ? formatCricketScore(runsB, wktB, oversB)
             : formatCricketScore(runsA, wktA, oversA);
 
+          const firstHouseName = appState.houses[firstHouse]?.name || firstHouse;
+          const secondHouseName = appState.houses[secondHouse]?.name || secondHouse;
+          const thirdHouseName = thirdHouse ? appState.houses[thirdHouse]?.name || thirdHouse : '';
           const winners = [
             {
               place: 1,
               chestNo: '',
-              name: appState.houses[firstHouse].name,
+              name: firstHouseName,
               house: firstHouse,
               metric: winScore,
             },
             {
               place: 2,
               chestNo: '',
-              name: appState.houses[secondHouse].name,
+              name: secondHouseName,
               house: secondHouse,
               metric: loseScore,
             },
@@ -10998,7 +11493,7 @@
             winners.push({
               place: 3,
               chestNo: '',
-              name: appState.houses[thirdHouse].name,
+              name: thirdHouseName,
               house: thirdHouse,
               metric: 'Bronze',
             });
@@ -11039,7 +11534,7 @@
             },
             true
           );
-          showToast(`Cricket match finished! ${appState.houses[firstHouse].name} wins.`);
+          showToast(`Cricket match finished! ${firstHouseName} wins.`);
         });
 
         // School Admin: Load Sample School Data
@@ -11054,7 +11549,7 @@
           );
           await persistState(sample);
           selectedEventId = sample.events[0].id;
-          populateAdminForms();
+          populateAdminForms({ resetHouseDraft: true });
           showToast('Sample School Data loaded');
         });
 
@@ -11074,7 +11569,7 @@
                 meta?.status || 'Active'
               );
               await persistState(blank);
-              populateAdminForms();
+              populateAdminForms({ resetHouseDraft: true });
               showToast('All events and scores reset');
             },
           });
@@ -11143,6 +11638,67 @@
           copyPinWithFeedback(pin, e.currentTarget, 'Ground Official PIN');
         });
 
+        // School Admin: Dynamic Houses / Groups List Controls (2 to 8 groups)
+        document.getElementById('btn-add-house')?.addEventListener('click', () => {
+          if (adminDraftHouses.length >= MAX_HOUSES) {
+            showToast(`Maximum ${MAX_HOUSES} houses / groups allowed`);
+            return;
+          }
+          const nextHouse = createNewHouseDraft(adminDraftHouses);
+          adminDraftHouses = [...adminDraftHouses, nextHouse];
+          adminHouseDraftDirty = true;
+          renderAdminHousesEditor();
+          const newInput = document.querySelector(
+            `#admin-houses-list [data-house-name-idx="${adminDraftHouses.length - 1}"]`
+          );
+          if (newInput) {
+            newInput.focus();
+            newInput.select();
+          }
+        });
+
+        document.getElementById('admin-houses-list')?.addEventListener('input', (e) => {
+          const nameInput = e.target.closest('[data-house-name-idx]');
+          if (!nameInput) return;
+          const idx = Number(nameInput.getAttribute('data-house-name-idx'));
+          if (!Number.isInteger(idx) || !adminDraftHouses[idx]) return;
+          adminDraftHouses[idx] = { ...adminDraftHouses[idx], name: nameInput.value };
+          adminHouseDraftDirty = true;
+        });
+
+        document.getElementById('admin-houses-list')?.addEventListener('change', (e) => {
+          const colorSel = e.target.closest('[data-house-color-idx]');
+          if (!colorSel) return;
+          const idx = Number(colorSel.getAttribute('data-house-color-idx'));
+          if (!Number.isInteger(idx) || !adminDraftHouses[idx]) return;
+          const opt = getHouseColorOption(colorSel.value);
+          adminDraftHouses[idx] = {
+            ...adminDraftHouses[idx],
+            colorKey: opt.key,
+            color: opt.hex,
+          };
+          adminHouseDraftDirty = true;
+          const dotEl = document.querySelector(`#admin-houses-list [data-house-dot-idx="${idx}"]`);
+          const theme = HOUSE_THEME[opt.key] || HOUSE_THEME.red;
+          if (dotEl) {
+            dotEl.className = `w-3.5 h-3.5 rounded-full shrink-0 ring-2 ring-white shadow-xs ${theme.bar}`;
+          }
+        });
+
+        document.getElementById('admin-houses-list')?.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove-house-idx]');
+          if (!removeBtn) return;
+          if (adminDraftHouses.length <= MIN_HOUSES) {
+            showToast(`At least ${MIN_HOUSES} houses / groups are required`);
+            return;
+          }
+          const idx = Number(removeBtn.getAttribute('data-remove-house-idx'));
+          if (!Number.isInteger(idx) || !adminDraftHouses[idx]) return;
+          adminDraftHouses = adminDraftHouses.filter((_, i) => i !== idx);
+          adminHouseDraftDirty = true;
+          renderAdminHousesEditor();
+        });
+
         // School Admin: Save Settings (strictly preserves Admin PIN & Ground Official PIN)
         document.getElementById('form-admin-settings').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -11150,8 +11706,14 @@
           const tickerMessage = document.getElementById('admin-ticker-msg').value.trim() || 'Annual Sports Day Live';
           const meta = masterRegistry.schools[activeSchoolCode];
 
+          if (adminDraftHouses.length < MIN_HOUSES || adminDraftHouses.length > MAX_HOUSES) {
+            showToast(`Please configure between ${MIN_HOUSES} and ${MAX_HOUSES} houses / groups`);
+            return;
+          }
+
           const preservedAdminPin = meta?.adminPin ?? appState.adminPin;
           const preservedOfficialPin = meta?.officialPin ?? appState.officialPin;
+          const nextHouses = normalizeHousesCollection(adminDraftHouses);
 
           const nextState = {
             ...appState,
@@ -11159,12 +11721,7 @@
             tickerMessage,
             ...(preservedAdminPin !== undefined ? { adminPin: preservedAdminPin } : {}),
             ...(preservedOfficialPin !== undefined ? { officialPin: preservedOfficialPin } : {}),
-            houses: {
-              red: { ...appState.houses.red, name: document.getElementById('house-name-red').value.trim() || 'Red House' },
-              blue: { ...appState.houses.blue, name: document.getElementById('house-name-blue').value.trim() || 'Blue House' },
-              green: { ...appState.houses.green, name: document.getElementById('house-name-green').value.trim() || 'Green House' },
-              yellow: { ...appState.houses.yellow, name: document.getElementById('house-name-yellow').value.trim() || 'Yellow House' },
-            },
+            houses: nextHouses,
             pointRules: {
               individual: [
                 Number(document.getElementById('pts-ind-1').value || 5),
@@ -11194,7 +11751,10 @@
             });
           }
 
+          adminHouseDraftDirty = false;
           await persistState(nextState);
+          populateAdminForms({ resetHouseDraft: true });
+          populateHouseSelectOptions();
           showToast('Meet settings saved');
         });
 
@@ -11244,6 +11804,7 @@
           const venue = document.getElementById('new-event-venue').value.trim();
           if (!name || !category || !venue) return;
 
+          const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
           const assignedIds = normalizeParticipantIds(newEventParticipantIds);
           const newEvent = {
             id: `ev-${Date.now()}`,
@@ -11257,8 +11818,8 @@
             ...(type === 'team' || type === 'cricket'
               ? {
                   liveMatch: {
-                    teamAHouse: 'red',
-                    teamBHouse: 'blue',
+                    teamAHouse: defaultA,
+                    teamBHouse: defaultB,
                     scoreA: 0,
                     scoreB: 0,
                     ...(type === 'cricket'
@@ -11309,9 +11870,14 @@
         document.getElementById('btn-participants-select-visible').addEventListener('click', () => {
           const searchQuery = document.getElementById('participants-search-input')?.value || '';
           const categoryFilter = document.getElementById('participants-category-filter')?.value || 'all';
-          const grouped = groupStudentsByHouseForModal(appState.students, { searchQuery, categoryFilter });
-          ['red', 'blue', 'green', 'yellow'].forEach((h) => {
-            (grouped[h] || []).forEach((s) => {
+          const houseIds = getOrderedHouses(appState.houses).map((h) => h.id);
+          const grouped = groupStudentsByHouseForModal(appState.students, {
+            searchQuery,
+            categoryFilter,
+            houseIds,
+          });
+          Object.values(grouped).forEach((list) => {
+            (list || []).forEach((s) => {
               const c = String(s.chestNo || '').trim();
               if (c) participantsModalDraftSet.add(c);
             });
@@ -11326,9 +11892,47 @@
           saveParticipantsModalSelection();
         });
 
+        // School Admin: Quick Add Student to Roster (uses dynamic Houses dropdown)
+        document.getElementById('btn-roster-quick-add')?.addEventListener('click', async () => {
+          const chestEl = document.getElementById('roster-quick-chest');
+          const nameEl = document.getElementById('roster-quick-name');
+          const houseEl = document.getElementById('roster-quick-house');
+          const catEl = document.getElementById('roster-quick-category');
+          const chestNo = chestEl?.value.trim() || '';
+          const name = nameEl?.value.trim() || '';
+          const orderedHouses = getOrderedHouses(appState.houses);
+          const house = houseEl?.value || orderedHouses[0]?.id || 'red';
+          const category = catEl?.value.trim() || 'Open';
+
+          if (!chestNo || !name) {
+            showToast('Enter both Chest # and Student Name');
+            return;
+          }
+
+          const existingIdx = appState.students.findIndex(
+            (s) => String(s.chestNo || '').trim().toLowerCase() === chestNo.toLowerCase()
+          );
+          const nextStudent = { chestNo, name, house, category, items: [] };
+          const nextStudents =
+            existingIdx >= 0
+              ? appState.students.map((s, i) => (i === existingIdx ? { ...s, ...nextStudent } : s))
+              : [...appState.students, nextStudent];
+
+          await persistState({ ...appState, students: nextStudents });
+          if (chestEl) chestEl.value = '';
+          if (nameEl) nameEl.value = '';
+          if (catEl) catEl.value = '';
+          populateAdminForms({ resetHouseDraft: false });
+          showToast(
+            existingIdx >= 0
+              ? `Updated #${chestNo} (${name}) in roster`
+              : `Added #${chestNo} (${name}) to ${appState.houses[house]?.name || house}`
+          );
+        });
+
         // School Admin: CSV Student Roster & Template Download
         document.getElementById('btn-download-csv-template').addEventListener('click', () => {
-          const csv = generateCsvTemplate();
+          const csv = generateCsvTemplate(appState.houses);
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -11353,13 +11957,13 @@
 
         document.getElementById('btn-save-roster').addEventListener('click', async () => {
           const text = document.getElementById('admin-csv-textarea').value;
-          const parsed = parseStudentCsv(text);
+          const parsed = parseStudentCsv(text, appState.houses);
           if (parsed.length === 0) {
             showToast('No valid rows found. Format: ChestNo, Name, House, Category, Items');
             return;
           }
           await persistState({ ...appState, students: parsed });
-          populateAdminForms();
+          populateAdminForms({ resetHouseDraft: false });
           showToast(`Imported ${parsed.length} students into roster`);
         });
 
@@ -11408,6 +12012,7 @@
             }
           }
 
+          const [defaultA, defaultB] = getDefaultMatchHousePair(appState.houses);
           const nextEvents = appState.events.map((ev) =>
             ev.id === id
               ? {
@@ -11421,8 +12026,8 @@
                   ...((editType === 'team' || editType === 'cricket') && !ev.liveMatch
                     ? {
                         liveMatch: {
-                          teamAHouse: 'red',
-                          teamBHouse: 'blue',
+                          teamAHouse: defaultA,
+                          teamBHouse: defaultB,
                           scoreA: 0,
                           scoreB: 0,
                           ...(editType === 'cricket'

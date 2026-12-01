@@ -15,6 +15,7 @@ import {
   computeMatchMinute,
   computeStandingsDiff,
   computeTopAthletes,
+  createNewHouseDraft,
   createReopenedEvent,
   createRevertedUpcomingEvent,
   DEFAULT_POINT_RULES,
@@ -32,14 +33,18 @@ import {
   formatStopwatch,
   formatTimelineItemLabel,
   generateCsvTemplate,
+  getDefaultMatchHousePair,
   getEditablePeriodValue,
   getEventPointRules,
   getEventTypeLabel,
   getFieldMeasurementConfig,
   getAthleteStandingKey,
+  getHouseColorOption,
   getMatchDurationMins,
+  getOrderedHouses,
   groupStudentsByHouseForModal,
   hasAssignedHouseParticipants,
+  HOUSE_COLOR_OPTIONS,
   incrementCricketOvers,
   inferDivision,
   isCricketEvent,
@@ -51,6 +56,9 @@ import {
   isStudentRegisteredForEvent,
   isTimedTrackEvent,
   MATCH_DURATION_PRESETS,
+  MAX_HOUSES,
+  MIN_HOUSES,
+  normalizeHousesCollection,
   normalizeParticipantIds,
   normalizeSchoolCode,
   normalizeTimelinePlayer,
@@ -64,6 +72,7 @@ import {
   resolveCarouselIndex,
   resolveEffectiveEventType,
   resolveEventParticipants,
+  resolveHouseColorKey,
   resolveRestoredSession,
   resolveTimelineTagInput,
   sanitizePersistedSession,
@@ -1518,6 +1527,147 @@ test('resolveAutoScoringMode routes Cricket, Team/Match sports, and Track/Field/
     assert.equal(resolveAutoScoringMode(ev), 'individual', `Expected podium board for ${ev.name}`);
   }
 });
+
+test('Dynamic Houses / Groups (2 to 8 groups, 8 colors): add/remove bounds, settings sync, CSV parsing, standings & modal grouping', () => {
+  // 1. All 8 required colors exist in HOUSE_COLOR_OPTIONS
+  assert.deepEqual(
+    HOUSE_COLOR_OPTIONS.map((c) => c.key),
+    ['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink', 'teal']
+  );
+  assert.equal(MIN_HOUSES, 2);
+  assert.equal(MAX_HOUSES, 8);
+
+  // 2. Grow from 4 houses up to 8 houses using createNewHouseDraft
+  const baseState = createBaseState();
+  let draftList = getOrderedHouses(baseState.houses);
+  assert.equal(draftList.length, 4);
+  for (let i = 0; i < 4; i++) {
+    const draft = createNewHouseDraft(draftList);
+    assert.ok(draft, `Expected new house draft at step ${i + 1}`);
+    draftList = [...draftList, draft];
+  }
+  assert.equal(draftList.length, 8);
+  assert.equal(createNewHouseDraft(draftList), null);
+  assert.deepEqual(
+    draftList.map((h) => resolveHouseColorKey(h)),
+    ['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink', 'teal']
+  );
+
+  // 3. normalizeHousesCollection enforces 2..8 bounds and preserves explicit order + colorKey
+  const customSix = normalizeHousesCollection([
+    { id: 'tigers', name: 'Tigers', colorKey: 'orange', color: getHouseColorOption('orange').hex },
+    { id: 'panthers', name: 'Panthers', colorKey: 'purple', color: getHouseColorOption('purple').hex },
+    { id: 'flamingos', name: 'Flamingos', colorKey: 'pink', color: getHouseColorOption('pink').hex },
+    { id: 'sharks', name: 'Sharks', colorKey: 'teal', color: getHouseColorOption('teal').hex },
+    { id: 'falcons', name: 'Falcons', colorKey: 'red', color: getHouseColorOption('red').hex },
+    { id: 'wolves', name: 'Wolves', colorKey: 'blue', color: getHouseColorOption('blue').hex },
+  ]);
+  const orderedSix = getOrderedHouses(customSix);
+  assert.equal(orderedSix.length, 6);
+  assert.deepEqual(
+    orderedSix.map((h) => h.id),
+    ['tigers', 'panthers', 'flamingos', 'sharks', 'falcons', 'wolves']
+  );
+  assert.deepEqual(getDefaultMatchHousePair(customSix), ['tigers', 'panthers']);
+
+  // Enforces minimum of 2 houses if fewer than 2 are supplied
+  const minNormalized = normalizeHousesCollection([
+    { id: 'solo', name: 'Solo House', colorKey: 'teal', color: '#0D9488' },
+  ]);
+  assert.equal(getOrderedHouses(minNormalized).length, 2);
+
+  // Enforces maximum of 8 houses if more than 8 are supplied
+  const tenDrafts = Array.from({ length: 10 }, (_, idx) => ({
+    id: `grp-${idx + 1}`,
+    name: `Group ${idx + 1}`,
+    colorKey: HOUSE_COLOR_OPTIONS[idx % HOUSE_COLOR_OPTIONS.length].key,
+    color: HOUSE_COLOR_OPTIONS[idx % HOUSE_COLOR_OPTIONS.length].hex,
+  }));
+  assert.equal(getOrderedHouses(normalizeHousesCollection(tenDrafts)).length, 8);
+
+  // 4. applySchoolAdminSettingsUpdate persists dynamic houses and strictly preserves PINs
+  const meta = {
+    code: 'OAK26',
+    name: 'Oakridge High Sports Meet',
+    adminPin: '8888',
+    officialPin: '2222',
+    status: 'Active' as const,
+    createdAt: 1000,
+  };
+  const { nextState, nextMeta } = applySchoolAdminSettingsUpdate(baseState, meta, {
+    schoolName: 'Oakridge 6-House Championship',
+    tickerMessage: 'Six Houses Live',
+    houses: orderedSix,
+    pointRules: { individual: [5, 3, 1], team: [10, 6, 4] },
+  });
+  assert.equal(getOrderedHouses(nextState.houses).length, 6);
+  assert.equal(nextState.houses.panthers.colorKey, 'purple');
+  assert.equal(nextState.adminPin, '8888');
+  assert.equal(nextState.officialPin, '2222');
+  assert.equal(nextMeta?.adminPin, '8888');
+  assert.equal(nextMeta?.officialPin, '2222');
+
+  // 5. CSV template & CSV parsing sync with dynamic houses (by custom name or color label)
+  const templateCsv = generateCsvTemplate(nextState.houses);
+  assert.ok(templateCsv.includes('Tigers'));
+  assert.ok(templateCsv.includes('Panthers'));
+  const customCsv = [
+    'ChestNo,Name,House,Category,Items',
+    '201,Ananya,Tigers,Senior Girls,"100m Sprint"',
+    '202,Rohan,Purple,Senior Boys,"Long Jump"',
+    '203,Zara,Flamingos,Junior Girls,"Shot Put"',
+    '204,Dev,Teal,Junior Boys,"200m Sprint"',
+  ].join('\n');
+  const parsedStudents = parseStudentCsv(customCsv, nextState.houses);
+  assert.equal(parsedStudents.length, 4);
+  assert.deepEqual(
+    parsedStudents.map((s) => s.house),
+    ['tigers', 'panthers', 'flamingos', 'sharks']
+  );
+
+  // 6. Standings & Participant Modal grouping work cleanly across all 6 dynamic houses
+  const stateWithScores: SportsDayState = {
+    ...nextState,
+    students: parsedStudents,
+    events: [
+      {
+        id: 'dyn-ev-1',
+        name: '100m Sprint',
+        category: 'Senior Girls',
+        type: 'individual',
+        venue: 'Main Track',
+        status: 'FINISHED',
+        updatedAt: 500,
+        winners: [
+          { place: 1, chestNo: '201', name: 'Ananya', house: 'tigers', metric: '12.1s' },
+          { place: 2, chestNo: '203', name: 'Zara', house: 'flamingos', metric: '12.4s' },
+          { place: 3, chestNo: '204', name: 'Dev', house: 'sharks', metric: '12.9s' },
+        ],
+      },
+    ],
+  };
+
+  const standings = computeHouseStandings(stateWithScores);
+  assert.equal(standings.length, 6);
+  assert.equal(standings[0].id, 'tigers');
+  assert.equal(standings[0].points, 5);
+  assert.equal(standings[0].colorKey, 'orange');
+  assert.equal(standings[1].id, 'flamingos');
+  assert.equal(standings[1].points, 3);
+  assert.equal(standings[2].id, 'sharks');
+  assert.equal(standings[2].points, 1);
+
+  const groupedModal = groupStudentsByHouseForModal(parsedStudents, {
+    houseIds: orderedSix.map((h) => h.id),
+  });
+  assert.equal(groupedModal.tigers.length, 1);
+  assert.equal(groupedModal.panthers.length, 1);
+  assert.equal(groupedModal.flamingos.length, 1);
+  assert.equal(groupedModal.sharks.length, 1);
+  assert.equal(groupedModal.falcons.length, 0);
+  assert.equal(groupedModal.wolves.length, 0);
+});
+
 
 
 

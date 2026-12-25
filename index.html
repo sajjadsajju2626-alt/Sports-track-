@@ -1993,385 +1993,562 @@
       <!-- =================================================================== -->
       <section
         id="view-admin"
-        class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8"
+        class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-[calc(6.25rem+env(safe-area-inset-bottom))]"
         aria-label="Sports Admin Panel"
       >
-        <div id="tour-admin-header" class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Sports Admin &amp; Meet Controls
-            </h2>
-            <p class="text-sm text-slate-500">
-              Configure school details, Ground Official PIN, events, results, and student roster
-            </p>
+        <!-- TAB 1: SETTINGS -->
+        <div
+          id="admin-tab-panel-settings"
+          data-admin-tab-panel="settings"
+          role="tabpanel"
+          aria-labelledby="admin-tab-btn-settings"
+          class="space-y-5"
+        >
+          <div id="tour-admin-header" class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                Sports Admin &amp; Meet Controls
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Configure school details, Ground Official PIN, houses, and point rules
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btn-quick-tour"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              >
+                <span>🎯 Quick Tour</span>
+              </button>
+              <button
+                type="button"
+                id="btn-admin-print"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Print A4 Results Sheet</span>
+              </button>
+              <button
+                type="button"
+                id="btn-admin-reset"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+              >
+                Reset All Data
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="btn-quick-tour"
-              class="min-h-[42px] px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            >
-              <span>🎯 Quick Tour</span>
-            </button>
-            <button
-              type="button"
-              id="btn-admin-print"
-              class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
-              <span>Print A4 Results Sheet</span>
-            </button>
-            <button
-              type="button"
-              id="btn-admin-reset"
-              class="min-h-[42px] px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-semibold whitespace-nowrap shrink-0"
-            >
-              Reset All Data
-            </button>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left Column: Settings & CSV Roster -->
-          <div class="lg:col-span-5 space-y-6">
-            <!-- School, Houses, Official PIN & Point Rules -->
-            <form
-              id="form-admin-settings"
-              class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
-            >
-              <h3 class="text-base font-bold text-slate-900">School, Houses &amp; Point Rules</h3>
+          <!-- School, Houses, Official PIN & Point Rules -->
+          <form
+            id="form-admin-settings"
+            class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4"
+          >
+            <h3 class="text-base font-bold text-slate-900">School, Houses &amp; Point Rules</h3>
 
-              <div>
-                <label for="admin-school-name" class="block text-xs font-semibold text-slate-600 mb-1">
-                  School / Meet Name
-                </label>
-                <input
-                  id="admin-school-name"
-                  type="text"
-                  required
-                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
-                />
+            <div>
+              <label for="admin-school-name" class="block text-xs font-semibold text-slate-600 mb-1">
+                School / Meet Name
+              </label>
+              <input
+                id="admin-school-name"
+                type="text"
+                required
+                class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label for="admin-ticker-msg" class="block text-xs font-semibold text-slate-600 mb-1">
+                Live Announcement Ticker
+              </label>
+              <input
+                id="admin-ticker-msg"
+                type="text"
+                required
+                class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
+              />
+            </div>
+
+            <!-- School Access PINs (Read-Only, Editable Only in Master Admin Panel) -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-slate-700">School Code</span>
+                <span id="admin-readonly-code" class="font-mono font-bold text-slate-900">DEMOFEST</span>
               </div>
-
-              <div>
-                <label for="admin-ticker-msg" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Live Announcement Ticker
-                </label>
-                <input
-                  id="admin-ticker-msg"
-                  type="text"
-                  required
-                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"
-                />
-              </div>
-
-              <!-- School Access PINs (Read-Only, Editable Only in Master Admin Panel) -->
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold text-slate-700">School Code</span>
-                  <span id="admin-readonly-code" class="font-mono font-bold text-slate-900">DEMOFEST</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                      <span class="text-[11px] font-semibold text-slate-600">Admin PIN</span>
-                      <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-200/80 text-[10px] font-semibold text-slate-600">
-                        <i data-lucide="lock" class="w-2.5 h-2.5" aria-hidden="true"></i>
-                        <span>Read-only</span>
-                      </span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <div
-                        id="admin-readonly-admin-pin"
-                        role="textbox"
-                        aria-label="Admin PIN (read-only)"
-                        aria-readonly="true"
-                        class="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold tracking-wider text-slate-700 flex items-center select-all cursor-default truncate"
-                      >
-                        —
-                      </div>
-                      <button
-                        type="button"
-                        id="btn-copy-admin-pin"
-                        aria-label="Copy Admin PIN"
-                        class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0 transition-colors"
-                      >
-                        <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                        <span>Copy</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                      <span class="text-[11px] font-semibold text-slate-600">Ground Official PIN</span>
-                      <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-200/80 text-[10px] font-semibold text-slate-600">
-                        <i data-lucide="lock" class="w-2.5 h-2.5" aria-hidden="true"></i>
-                        <span>Read-only</span>
-                      </span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <div
-                        id="admin-readonly-official-pin"
-                        role="textbox"
-                        aria-label="Ground Official PIN (read-only)"
-                        aria-readonly="true"
-                        class="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold tracking-wider text-slate-700 flex items-center select-all cursor-default truncate"
-                      >
-                        —
-                      </div>
-                      <button
-                        type="button"
-                        id="btn-copy-official-pin"
-                        aria-label="Copy Ground Official PIN"
-                        class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0 transition-colors"
-                      >
-                        <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                        <span>Copy</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-500">
-                  Access PINs are read-only here and can only be changed from the Master Admin Panel.
-                </p>
-              </div>
-
-              <!-- Dynamic Houses / Groups List (2 to 8 groups) -->
-              <div class="space-y-2.5 pt-1">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="block text-xs font-semibold text-slate-700">Houses / Groups</span>
-                    <span
-                      id="admin-houses-count"
-                      class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-600 tabular-nums"
-                    >
-                      4 / 8
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[11px] font-semibold text-slate-600">Admin PIN</span>
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-200/80 text-[10px] font-semibold text-slate-600">
+                      <i data-lucide="lock" class="w-2.5 h-2.5" aria-hidden="true"></i>
+                      <span>Read-only</span>
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    id="btn-add-house"
-                    class="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    <span>+ Add House / Group</span>
-                  </button>
-                </div>
-                <div id="admin-houses-list" class="space-y-2"></div>
-                <p class="text-[11px] text-slate-500">
-                  Supports 2 to 8 houses or groups. Changes sync to Group Standings, TV Screen, Roster, and Official Scoring on save.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4 pt-1">
-                <div>
-                  <span class="block text-xs font-semibold text-slate-600 mb-1.5">Individual Points (1st / 2nd / 3rd)</span>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <input id="pts-ind-1" type="number" min="0" aria-label="Individual 1st points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
-                    <input id="pts-ind-2" type="number" min="0" aria-label="Individual 2nd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
-                    <input id="pts-ind-3" type="number" min="0" aria-label="Individual 3rd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <div class="flex items-center gap-1.5">
+                    <div
+                      id="admin-readonly-admin-pin"
+                      role="textbox"
+                      aria-label="Admin PIN (read-only)"
+                      aria-readonly="true"
+                      class="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold tracking-wider text-slate-700 flex items-center select-all cursor-default truncate"
+                    >
+                      —
+                    </div>
+                    <button
+                      type="button"
+                      id="btn-copy-admin-pin"
+                      aria-label="Copy Admin PIN"
+                      class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0 transition-colors"
+                    >
+                      <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Copy</span>
+                    </button>
                   </div>
                 </div>
                 <div>
-                  <span class="block text-xs font-semibold text-slate-600 mb-1.5">Team / Relay Points (1st / 2nd / 3rd)</span>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <input id="pts-team-1" type="number" min="0" aria-label="Team 1st points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
-                    <input id="pts-team-2" type="number" min="0" aria-label="Team 2nd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
-                    <input id="pts-team-3" type="number" min="0" aria-label="Team 3rd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[11px] font-semibold text-slate-600">Ground Official PIN</span>
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-200/80 text-[10px] font-semibold text-slate-600">
+                      <i data-lucide="lock" class="w-2.5 h-2.5" aria-hidden="true"></i>
+                      <span>Read-only</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <div
+                      id="admin-readonly-official-pin"
+                      role="textbox"
+                      aria-label="Ground Official PIN (read-only)"
+                      aria-readonly="true"
+                      class="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold tracking-wider text-slate-700 flex items-center select-all cursor-default truncate"
+                    >
+                      —
+                    </div>
+                    <button
+                      type="button"
+                      id="btn-copy-official-pin"
+                      aria-label="Copy Ground Official PIN"
+                      class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0 transition-colors"
+                    >
+                      <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Copy</span>
+                    </button>
                   </div>
                 </div>
               </div>
-
-              <button
-                type="submit"
-                class="w-full min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
-              >
-                Save Meet Settings
-              </button>
-            </form>
-
-            <!-- Optional CSV Student List with Template Download -->
-            <div id="tour-admin-roster-card" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-base font-bold text-slate-900">Optional Student Roster (CSV)</h3>
-                <span id="roster-count-label" class="text-xs font-mono text-slate-500">0 students</span>
-              </div>
-              <p class="text-xs text-slate-500">
-                Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">ChestNo, Name, House, Category, Items</code>. Wrap multiple items in quotes (e.g. <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">"100m Sprint, Long Jump"</code>). Typing a Chest No. on Official Scoring auto-fills &amp; checks registration.
+              <p class="text-[11px] text-slate-500">
+                Access PINs are read-only here and can only be changed from the Master Admin Panel.
               </p>
-              <div id="roster-active-houses-hint" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600"></div>
+            </div>
 
-              <!-- Quick Add Student Row (Synced with Dynamic Houses Dropdown) -->
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                <div class="text-[11px] font-semibold text-slate-600">Quick Add Student to Roster</div>
-                <div class="grid grid-cols-12 gap-2">
-                  <input
-                    id="roster-quick-chest"
-                    type="text"
-                    placeholder="Chest #"
-                    aria-label="Quick add student chest number"
-                    class="col-span-4 sm:col-span-3 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900"
-                  />
-                  <input
-                    id="roster-quick-name"
-                    type="text"
-                    placeholder="Student Name"
-                    aria-label="Quick add student name"
-                    class="col-span-8 sm:col-span-5 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
-                  />
-                  <select
-                    id="roster-quick-house"
-                    aria-label="Quick add student house"
-                    class="col-span-7 sm:col-span-4 min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-900"
-                  ></select>
-                  <input
-                    id="roster-quick-category"
-                    type="text"
-                    placeholder="Category (e.g. Senior Boys)"
-                    aria-label="Quick add student category"
-                    class="col-span-5 sm:col-span-8 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    id="btn-roster-quick-add"
-                    class="col-span-12 sm:col-span-4 min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+            <!-- Dynamic Houses / Groups List (2 to 8 groups) -->
+            <div class="space-y-2.5 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="block text-xs font-semibold text-slate-700">Houses / Groups</span>
+                  <span
+                    id="admin-houses-count"
+                    class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-600 tabular-nums"
                   >
-                    + Add Student
-                  </button>
+                    4 / 8
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  id="btn-add-house"
+                  class="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <span>+ Add House / Group</span>
+                </button>
+              </div>
+              <div id="admin-houses-list" class="space-y-2"></div>
+              <p class="text-[11px] text-slate-500">
+                Supports 2 to 8 houses or groups. Changes sync to Group Standings, TV Screen, Roster, and Official Scoring on save.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <span class="block text-xs font-semibold text-slate-600 mb-1.5">Individual Points (1st / 2nd / 3rd)</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="pts-ind-1" type="number" min="0" aria-label="Individual 1st points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <input id="pts-ind-2" type="number" min="0" aria-label="Individual 2nd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <input id="pts-ind-3" type="number" min="0" aria-label="Individual 3rd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
                 </div>
               </div>
+              <div>
+                <span class="block text-xs font-semibold text-slate-600 mb-1.5">Team / Relay Points (1st / 2nd / 3rd)</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="pts-team-1" type="number" min="0" aria-label="Team 1st points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <input id="pts-team-2" type="number" min="0" aria-label="Team 2nd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                  <input id="pts-team-3" type="number" min="0" aria-label="Team 3rd points" class="min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-mono text-center" />
+                </div>
+              </div>
+            </div>
 
-              <textarea
-                id="admin-csv-textarea"
-                rows="4"
-                placeholder='101, Aarav Sharma, Red, Junior Boys, "100m Sprint, Long Jump"&#10;102, Priya Nair, Blue, Senior Girls, "Shot Put, High Jump"'
-                class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-              ></textarea>
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5">
-                  <i data-lucide="upload" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                  <span>Upload CSV File</span>
-                  <input id="admin-csv-file" type="file" accept=".csv,.txt" class="sr-only" />
-                </label>
+            <button
+              type="submit"
+              class="w-full min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+            >
+              Save Meet Settings
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 2: ROSTER -->
+        <div
+          id="admin-tab-panel-roster"
+          data-admin-tab-panel="roster"
+          role="tabpanel"
+          aria-labelledby="admin-tab-btn-roster"
+          class="hidden space-y-5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                Student Roster
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Quick-add athletes or bulk import chest numbers with CSV
+              </p>
+            </div>
+            <span
+              id="roster-list-count-badge"
+              class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 font-mono text-xs font-semibold text-slate-700 tabular-nums shrink-0"
+            >
+              0 students
+            </span>
+          </div>
+
+          <!-- Optional CSV Student List with Template Download -->
+          <div id="tour-admin-roster-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">Optional Student Roster (CSV)</h3>
+              <span id="roster-count-label" class="text-xs font-mono text-slate-500">0 students</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">ChestNo, Name, House, Category, Items</code>. Wrap multiple items in quotes (e.g. <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">"100m Sprint, Long Jump"</code>). Typing a Chest No. on Official Scoring auto-fills &amp; checks registration.
+            </p>
+            <div id="roster-active-houses-hint" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600"></div>
+
+            <!-- Quick Add Student Row (Synced with Dynamic Houses Dropdown) -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div class="text-[11px] font-semibold text-slate-600">Quick Add Student to Roster</div>
+              <div class="grid grid-cols-12 gap-2">
+                <input
+                  id="roster-quick-chest"
+                  type="text"
+                  placeholder="Chest #"
+                  aria-label="Quick add student chest number"
+                  class="col-span-4 sm:col-span-3 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900"
+                />
+                <input
+                  id="roster-quick-name"
+                  type="text"
+                  placeholder="Student Name"
+                  aria-label="Quick add student name"
+                  class="col-span-8 sm:col-span-5 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                />
+                <select
+                  id="roster-quick-house"
+                  aria-label="Quick add student house"
+                  class="col-span-7 sm:col-span-4 min-h-[38px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-900"
+                ></select>
+                <input
+                  id="roster-quick-category"
+                  type="text"
+                  placeholder="Category (e.g. Senior Boys)"
+                  aria-label="Quick add student category"
+                  class="col-span-5 sm:col-span-8 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                />
                 <button
                   type="button"
-                  id="btn-download-csv-template"
-                  class="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+                  id="btn-roster-quick-add"
+                  class="col-span-12 sm:col-span-4 min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
                 >
-                  <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                  <span>Download CSV Template</span>
-                </button>
-                <button
-                  type="button"
-                  id="btn-save-roster"
-                  class="min-h-[40px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
-                >
-                  Import Roster
-                </button>
-                <button
-                  type="button"
-                  id="btn-clear-roster"
-                  class="min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-red-700"
-                >
-                  Clear
+                  + Add Student
                 </button>
               </div>
+            </div>
+
+            <textarea
+              id="admin-csv-textarea"
+              rows="4"
+              placeholder='101, Aarav Sharma, Red, Junior Boys, "100m Sprint, Long Jump"&#10;102, Priya Nair, Blue, Senior Girls, "Shot Put, High Jump"'
+              class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            ></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Upload CSV File</span>
+                <input id="admin-csv-file" type="file" accept=".csv,.txt" class="sr-only" />
+              </label>
+              <button
+                type="button"
+                id="btn-download-csv-template"
+                class="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Download CSV Template</span>
+              </button>
+              <button
+                type="button"
+                id="btn-save-roster"
+                class="min-h-[40px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+              >
+                Import Roster
+              </button>
+              <button
+                type="button"
+                id="btn-clear-roster"
+                class="min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-red-700"
+              >
+                Clear
+              </button>
             </div>
           </div>
 
-          <!-- Right Column: Quick Event Creator & Events/Results Manager -->
-          <div class="lg:col-span-7 space-y-6">
-            <!-- Quick Event Creator -->
-            <form
-              id="form-create-event"
-              class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-base font-bold text-slate-900">Quick Event Creator</h3>
-                <span class="text-xs text-slate-500">Tap presets to auto-fill or type custom</span>
-              </div>
-
-              <!-- Event Name + 1-Tap Sports & Indoor Games Selector -->
-              <div>
-                <label for="new-event-name" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Event Name
-                </label>
+          <!-- Current Roster Student List -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">Registered Students</h3>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
                 <input
-                  id="new-event-name"
-                  type="text"
-                  required
-                  placeholder="Type custom name or tap a sport below..."
-                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-                <div
-                  id="quick-event-presets"
-                  role="group"
-                  aria-label="Quick-select sports and indoor games"
-                  class="mt-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5"
-                ></div>
-              </div>
-
-              <!-- Category + 1-Tap Category Preset Chips -->
-              <div>
-                <label for="new-event-category" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Category
-                </label>
-                <input
-                  id="new-event-category"
-                  type="text"
-                  required
-                  placeholder="e.g. Junior Boys, Senior Girls — or tap a preset below"
-                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-                <div
-                  id="quick-category-presets"
-                  role="group"
-                  aria-label="Quick-select event category"
-                  class="mt-2 flex flex-wrap gap-1.5"
-                ></div>
-              </div>
-
-              <!-- Ground / Track Venue (Full Width) -->
-              <div>
-                <label for="new-event-venue" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Ground / Track Venue
-                </label>
-                <input
-                  id="new-event-venue"
-                  type="text"
-                  required
-                  placeholder="e.g. Main Track / Football Turf / Indoor Hall"
-                  class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  id="roster-list-search"
+                  type="search"
+                  placeholder="Search chest #, name, house..."
+                  aria-label="Search registered students"
+                  class="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 />
               </div>
-
-              <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                <button
-                  type="button"
-                  id="btn-new-event-participants"
-                  class="min-h-[44px] px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>👥 Participants (0)</span>
-                </button>
-                <button
-                  type="submit"
-                  class="min-h-[44px] px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold inline-flex items-center gap-1.5"
-                >
-                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
-                  <span>Add Event</span>
-                </button>
-              </div>
-            </form>
-
-            <!-- Events & Results Manager -->
-            <div id="tour-admin-events-card" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-base font-bold text-slate-900">Manage Events &amp; Results</h3>
-                <span class="text-xs text-slate-500">Edit, clear scores, or delete any event</span>
-              </div>
-              <div id="admin-events-list" class="divide-y divide-slate-200"></div>
             </div>
+            <div id="admin-roster-student-list" class="divide-y divide-slate-100 max-h-[26rem] overflow-y-auto pr-0.5"></div>
           </div>
         </div>
+
+        <!-- TAB 3: ADD EVENT -->
+        <div
+          id="admin-tab-panel-add-event"
+          data-admin-tab-panel="add-event"
+          role="tabpanel"
+          aria-labelledby="admin-tab-btn-add-event"
+          class="hidden space-y-5"
+        >
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Add New Event
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Tap a sport preset and category chip to schedule an event in seconds
+            </p>
+          </div>
+
+          <!-- Quick Event Creator -->
+          <form
+            id="form-create-event"
+            class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">Quick Event Creator</h3>
+              <span class="text-xs text-slate-500">Tap presets to auto-fill or type custom</span>
+            </div>
+
+            <!-- Event Name + 1-Tap Sports & Indoor Games Selector -->
+            <div>
+              <label for="new-event-name" class="block text-xs font-semibold text-slate-600 mb-1">
+                Event Name
+              </label>
+              <input
+                id="new-event-name"
+                type="text"
+                required
+                placeholder="Type custom name or tap a sport below..."
+                class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              />
+              <div
+                id="quick-event-presets"
+                role="group"
+                aria-label="Quick-select sports and indoor games"
+                class="mt-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5"
+              ></div>
+            </div>
+
+            <!-- Category + 1-Tap Category Preset Chips -->
+            <div>
+              <label for="new-event-category" class="block text-xs font-semibold text-slate-600 mb-1">
+                Category
+              </label>
+              <input
+                id="new-event-category"
+                type="text"
+                required
+                placeholder="e.g. Junior Boys, Senior Girls — or tap a preset below"
+                class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              />
+              <div
+                id="quick-category-presets"
+                role="group"
+                aria-label="Quick-select event category"
+                class="mt-2 flex flex-wrap gap-1.5"
+              ></div>
+            </div>
+
+            <!-- Ground / Track Venue (Full Width) -->
+            <div>
+              <label for="new-event-venue" class="block text-xs font-semibold text-slate-600 mb-1">
+                Ground / Track Venue
+              </label>
+              <input
+                id="new-event-venue"
+                type="text"
+                required
+                placeholder="e.g. Main Track / Football Turf / Indoor Hall"
+                class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                id="btn-new-event-participants"
+                class="min-h-[44px] px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>👥 Participants (0)</span>
+              </button>
+              <button
+                type="submit"
+                class="min-h-[44px] px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Add Event</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 4: EVENTS -->
+        <div
+          id="admin-tab-panel-events"
+          data-admin-tab-panel="events"
+          role="tabpanel"
+          aria-labelledby="admin-tab-btn-events"
+          class="hidden space-y-5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                Manage Events &amp; Results
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Assign squads, edit details, clear results, or remove events
+              </p>
+            </div>
+            <span id="admin-events-summary" class="text-xs font-mono text-slate-500 tabular-nums">
+              0 events
+            </span>
+          </div>
+
+          <!-- Events & Results Manager -->
+          <div id="tour-admin-events-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">All Scheduled Events</h3>
+              <span class="text-xs text-slate-500">Edit, clear scores, or delete any event</span>
+            </div>
+            <div id="admin-events-list" class="divide-y divide-slate-200"></div>
+          </div>
+        </div>
+
+        <!-- FIXED BOTTOM NAVIGATION BAR (ADMIN CONTROLS) -->
+        <nav
+          id="admin-bottom-nav"
+          role="tablist"
+          aria-label="Admin Controls Navigation"
+          class="no-print fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.08)]"
+        >
+          <div class="max-w-lg mx-auto px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
+            <button
+              type="button"
+              id="admin-tab-btn-settings"
+              data-admin-tab="settings"
+              role="tab"
+              aria-selected="true"
+              aria-controls="admin-tab-panel-settings"
+              class="flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl text-indigo-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 min-w-0"
+            >
+              <span
+                data-admin-tab-pill
+                class="relative inline-flex items-center justify-center w-12 h-7 rounded-full bg-indigo-100 text-indigo-700 transition-colors"
+              >
+                <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <span data-admin-tab-label class="text-[11px] font-bold leading-tight truncate max-w-full">Settings</span>
+            </button>
+
+            <button
+              type="button"
+              id="admin-tab-btn-roster"
+              data-admin-tab="roster"
+              role="tab"
+              aria-selected="false"
+              aria-controls="admin-tab-panel-roster"
+              class="flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl text-slate-500 hover:text-slate-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 min-w-0"
+            >
+              <span
+                data-admin-tab-pill
+                class="relative inline-flex items-center justify-center w-12 h-7 rounded-full text-slate-500 transition-colors"
+              >
+                <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+                <span
+                  id="admin-tab-badge-roster"
+                  class="hidden absolute -top-1 -right-0.5 min-w-[18px] h-[16px] px-1 rounded-full bg-slate-700 text-white font-mono text-[10px] font-bold leading-none inline-flex items-center justify-center tabular-nums ring-2 ring-white"
+                ></span>
+              </span>
+              <span data-admin-tab-label class="text-[11px] font-semibold leading-tight truncate max-w-full">Roster</span>
+            </button>
+
+            <button
+              type="button"
+              id="admin-tab-btn-add-event"
+              data-admin-tab="add-event"
+              role="tab"
+              aria-selected="false"
+              aria-controls="admin-tab-panel-add-event"
+              class="flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl text-slate-500 hover:text-slate-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 min-w-0"
+            >
+              <span
+                data-admin-tab-pill
+                class="relative inline-flex items-center justify-center w-12 h-7 rounded-full text-slate-500 transition-colors"
+              >
+                <i data-lucide="circle-plus" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <span data-admin-tab-label class="text-[11px] font-semibold leading-tight truncate max-w-full">Add Event</span>
+            </button>
+
+            <button
+              type="button"
+              id="admin-tab-btn-events"
+              data-admin-tab="events"
+              role="tab"
+              aria-selected="false"
+              aria-controls="admin-tab-panel-events"
+              class="flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl text-slate-500 hover:text-slate-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 min-w-0"
+            >
+              <span
+                data-admin-tab-pill
+                class="relative inline-flex items-center justify-center w-12 h-7 rounded-full text-slate-500 transition-colors"
+              >
+                <i data-lucide="trophy" class="w-4 h-4" aria-hidden="true"></i>
+                <span
+                  id="admin-tab-badge-live"
+                  aria-label="Live events count"
+                  class="hidden absolute -top-1 -right-0.5 min-w-[18px] h-[16px] px-1 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold leading-none inline-flex items-center justify-center tabular-nums ring-2 ring-white"
+                ></span>
+              </span>
+              <span data-admin-tab-label class="text-[11px] font-semibold leading-tight truncate max-w-full">Events</span>
+            </button>
+          </div>
+        </nav>
       </section>
     </div>
 
@@ -6271,6 +6448,7 @@
 
         errEl.classList.add('hidden');
         activeSchoolCode = code;
+        activeAdminTab = 'settings';
         adminHouseDraftDirty = false;
         adminDraftHouses = [];
         resetStandingsAnimationCache();
@@ -6453,6 +6631,7 @@
           syncScoringSelector();
           renderScoringLiveTabulation();
         } else if (view === 'admin') {
+          setAdminTab(activeAdminTab, { scrollTop: false });
           populateAdminForms({ resetHouseDraft: true });
         } else if (view === 'tv') {
           tvTrackedEventsSnapshot = cloneEventsSnapshot(appState.events);
@@ -6462,6 +6641,13 @@
           startTvLiveTimer();
         } else if (view === 'master') {
           renderMasterDashboard();
+        }
+
+        // Lift toast above the fixed bottom bar when inside Admin Controls
+        const toastEl = document.getElementById('toast-banner');
+        if (toastEl) {
+          toastEl.classList.toggle('bottom-24', view === 'admin');
+          toastEl.classList.toggle('bottom-4', view !== 'admin');
         }
 
         // Highlight active role navigation tab
@@ -9194,6 +9380,155 @@
         }
       }
 
+      let activeAdminTab = 'settings';
+
+      function setAdminTab(tab, options = {}) {
+        const { scrollTop = true } = options;
+        const validTabs = ['settings', 'roster', 'add-event', 'events'];
+        const nextTab = validTabs.includes(tab) ? tab : 'settings';
+        activeAdminTab = nextTab;
+
+        validTabs.forEach((key) => {
+          const panel = document.getElementById(`admin-tab-panel-${key}`);
+          if (panel) panel.classList.toggle('hidden', key !== nextTab);
+
+          const btn = document.getElementById(`admin-tab-btn-${key}`);
+          if (!btn) return;
+          const isActive = key === nextTab;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.classList.toggle('text-indigo-700', isActive);
+          btn.classList.toggle('text-slate-500', !isActive);
+          btn.classList.toggle('hover:text-slate-800', !isActive);
+
+          const pill = btn.querySelector('[data-admin-tab-pill]');
+          if (pill) {
+            pill.classList.toggle('bg-indigo-100', isActive);
+            pill.classList.toggle('text-indigo-700', isActive);
+            pill.classList.toggle('text-slate-500', !isActive);
+          }
+
+          const label = btn.querySelector('[data-admin-tab-label]');
+          if (label) {
+            label.classList.toggle('font-bold', isActive);
+            label.classList.toggle('font-semibold', !isActive);
+          }
+        });
+
+        if (scrollTop && currentView === 'admin') {
+          try {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          } catch (e) {}
+        }
+        refreshIcons();
+      }
+
+      function updateAdminBottomNavBadges() {
+        const liveCount = (appState.events || []).filter((e) => e.status === 'LIVE').length;
+        const liveBadge = document.getElementById('admin-tab-badge-live');
+        if (liveBadge) {
+          if (liveCount > 0) {
+            liveBadge.textContent = liveCount > 99 ? '99+' : String(liveCount);
+            liveBadge.classList.remove('hidden');
+          } else {
+            liveBadge.textContent = '';
+            liveBadge.classList.add('hidden');
+          }
+        }
+
+        const studentCount = (appState.students || []).length;
+        const rosterBadge = document.getElementById('admin-tab-badge-roster');
+        if (rosterBadge) {
+          if (studentCount > 0) {
+            rosterBadge.textContent = studentCount > 99 ? '99+' : String(studentCount);
+            rosterBadge.classList.remove('hidden');
+          } else {
+            rosterBadge.textContent = '';
+            rosterBadge.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderAdminRosterStudentList() {
+        const listEl = document.getElementById('admin-roster-student-list');
+        const badgeEl = document.getElementById('roster-list-count-badge');
+        const countLabelEl = document.getElementById('roster-count-label');
+        const allStudents = Array.isArray(appState.students) ? appState.students : [];
+        const totalLabel = `${allStudents.length} ${allStudents.length === 1 ? 'student' : 'students'}`;
+
+        if (badgeEl) badgeEl.textContent = totalLabel;
+        if (countLabelEl) countLabelEl.textContent = totalLabel;
+        if (!listEl) return;
+
+        const query = String(document.getElementById('roster-list-search')?.value || '')
+          .trim()
+          .toLowerCase();
+
+        const filtered = allStudents
+          .filter((st) => {
+            if (!query) return true;
+            const houseName = String(appState.houses[st.house]?.name || st.house || '').toLowerCase();
+            return (
+              String(st.chestNo || '').toLowerCase().includes(query) ||
+              String(st.name || '').toLowerCase().includes(query) ||
+              houseName.includes(query) ||
+              String(st.category || '').toLowerCase().includes(query)
+            );
+          })
+          .slice()
+          .sort((a, b) => {
+            const numA = parseInt(String(a.chestNo || ''), 10);
+            const numB = parseInt(String(b.chestNo || ''), 10);
+            if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) return numA - numB;
+            return String(a.chestNo || '').localeCompare(String(b.chestNo || ''));
+          });
+
+        if (allStudents.length === 0) {
+          listEl.innerHTML =
+            '<div class="py-6 text-center text-xs sm:text-sm text-slate-500">No students added yet. Use Quick Add Student or import a CSV above.</div>';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="py-6 text-center text-xs sm:text-sm text-slate-500">No students match your search.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((st) => {
+            const theme = getHouseTheme(st.house, appState.houses);
+            const houseName = appState.houses[st.house]?.name || st.house || 'House';
+            const chest = String(st.chestNo || '').trim();
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-mono text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md shrink-0">#${escapeHtml(chest)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${escapeHtml(st.name || '')}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold ${theme.badge}">
+                        <span class="w-1.5 h-1.5 rounded-full ${theme.bar}" aria-hidden="true"></span>
+                        <span>${escapeHtml(houseName)}</span>
+                      </span>
+                      ${st.category ? `<span class="text-[11px] text-slate-500 truncate">${escapeHtml(st.category)}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-remove-roster-chest="${escapeHtml(chest)}"
+                  aria-label="Remove ${escapeHtml(st.name || chest)}"
+                  title="Remove student"
+                  class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-slate-400 font-bold text-xs inline-flex items-center justify-center shrink-0 transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
       function populateAdminForms(options = {}) {
         const { resetHouseDraft = false } = options;
         const meta = masterRegistry.schools[activeSchoolCode];
@@ -9219,10 +9554,9 @@
         document.getElementById('pts-team-2').value = appState.pointRules.team[1];
         document.getElementById('pts-team-3').value = appState.pointRules.team[2];
 
-        document.getElementById('roster-count-label').textContent =
-          `${appState.students.length} students`;
-
+        renderAdminRosterStudentList();
         renderAdminEventsList();
+        updateAdminBottomNavBadges();
       }
 
       function buildQuickEventCreatorPresetsUI() {
@@ -9315,22 +9649,43 @@
 
       function renderAdminEventsList() {
         updateNewEventParticipantsButton();
+        updateAdminBottomNavBadges();
+        const summaryEl = document.getElementById('admin-events-summary');
+        const liveCount = appState.events.filter((e) => e.status === 'LIVE').length;
+        const upcomingCount = appState.events.filter((e) => e.status === 'UPCOMING').length;
+        const finishedCount = appState.events.filter((e) => e.status === 'FINISHED').length;
+        if (summaryEl) {
+          summaryEl.textContent =
+            appState.events.length === 0
+              ? '0 events'
+              : `${appState.events.length} total · ${liveCount} live · ${upcomingCount} upcoming · ${finishedCount} done`;
+        }
+
         const list = document.getElementById('admin-events-list');
         if (appState.events.length === 0) {
           list.innerHTML =
-            '<div class="py-6 text-center text-sm text-slate-500">No events yet. Use Quick Event Creator above to add your first event.</div>';
+            '<div class="py-8 text-center text-sm text-slate-500">No events yet. Open the Add Event tab below to create your first event.</div>';
           return;
         }
 
         list.innerHTML = appState.events
           .map((ev) => {
             const pCount = normalizeParticipantIds(ev.participantIds).length;
+            const statusPillHtml =
+              ev.status === 'LIVE'
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" aria-hidden="true"></span>
+                    <span>LIVE</span>
+                  </span>`
+                : ev.status === 'FINISHED'
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">FINISHED</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">UPCOMING</span>`;
             return `
             <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 min-w-0">
                   <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(ev.name)}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${escapeHtml(ev.status)}</span>
+                  ${statusPillHtml}
                 </div>
                 <div class="text-xs text-slate-500 mt-0.5">
                   ${escapeHtml(ev.category)} · ${escapeHtml(ev.venue)} · ${getEventTypeLabel(ev)}
@@ -11810,6 +12165,35 @@
           showToast(`Added event: ${name}`);
         });
 
+        // School Admin: Fixed Bottom Tab Navigation Bar
+        document.getElementById('admin-bottom-nav')?.addEventListener('click', (e) => {
+          const tabBtn = e.target.closest('[data-admin-tab]');
+          if (!tabBtn) return;
+          const targetTab = tabBtn.getAttribute('data-admin-tab');
+          if (targetTab) setAdminTab(targetTab);
+        });
+
+        // School Admin: Student Roster List Search & Individual Remove
+        document.getElementById('roster-list-search')?.addEventListener('input', () => {
+          renderAdminRosterStudentList();
+        });
+
+        document.getElementById('admin-roster-student-list')?.addEventListener('click', async (e) => {
+          const rmBtn = e.target.closest('[data-remove-roster-chest]');
+          if (!rmBtn) return;
+          const chest = String(rmBtn.getAttribute('data-remove-roster-chest') || '').trim();
+          if (!chest) return;
+          const target = appState.students.find(
+            (s) => String(s.chestNo || '').trim().toLowerCase() === chest.toLowerCase()
+          );
+          const nextStudents = appState.students.filter(
+            (s) => String(s.chestNo || '').trim().toLowerCase() !== chest.toLowerCase()
+          );
+          await persistState({ ...appState, students: nextStudents });
+          populateAdminForms({ resetHouseDraft: false });
+          showToast(`Removed #${chest}${target?.name ? ` (${target.name})` : ''} from roster`);
+        });
+
         // School Admin: Participants / Squad Modal Handlers
         document.getElementById('btn-close-participants-modal').addEventListener('click', () => {
           document.getElementById('participants-modal').classList.add('hidden');
@@ -12092,6 +12476,7 @@
       let quickTourIndex = 0;
       let quickTourLang = localStorage.getItem(TOUR_LANG_STORAGE_KEY) === 'ml' ? 'ml' : 'en';
       let quickTourReturnView = 'admin';
+      let quickTourReturnAdminTab = 'settings';
       let quickTourRepositionRaf = null;
 
       const QUICK_TOUR_UI = {
@@ -12116,6 +12501,7 @@
       const QUICK_TOUR_STEPS = [
         {
           view: 'admin',
+          adminTab: 'settings',
           target: '#tour-admin-header',
           emoji: '👋',
           section: { en: 'Admin Controls', ml: 'അഡ്മിൻ കൺട്രോൾസ്' },
@@ -12134,6 +12520,7 @@
         },
         {
           view: 'admin',
+          adminTab: 'settings',
           target: '#form-admin-settings',
           emoji: '🏫',
           section: { en: 'School & Point Rules', ml: 'സ്കൂളും പോയിന്റ് നിയമങ്ങളും' },
@@ -12142,12 +12529,13 @@
             ml: 'സ്കൂൾ വിവരങ്ങൾ, ഹൗസുകൾ & PIN',
           },
           desc: {
-            en: 'Customize your school name, Call Room announcement ticker, all 4 House names, and Individual/Team points. Copy your Ground Official PIN here to share with referees.',
-            ml: 'സ്കൂളിന്റെ പേര്, കോൾ റൂം അറിയിപ്പുകൾ, 4 ഹൗസുകളുടെ പേരുകൾ, പോയിന്റ് നിയമങ്ങൾ എന്നിവ ഇവിടെ മാറ്റാം. റഫറിമാർക്കുള്ള Official PIN ഇവിടെ നിന്നും കോപ്പി ചെയ്യാം.',
+            en: 'Customize your school name, Call Room announcement ticker, 2–8 dynamic Houses/Groups, and Individual/Team points. Copy your Ground Official PIN here to share with referees.',
+            ml: 'സ്കൂളിന്റെ പേര്, കോൾ റൂം അറിയിപ്പുകൾ, 2–8 ഹൗസുകളുടെ പേരുകൾ, പോയിന്റ് നിയമങ്ങൾ എന്നിവ ഇവിടെ മാറ്റാം. റഫറിമാർക്കുള്ള Official PIN ഇവിടെ നിന്നും കോപ്പി ചെയ്യാം.',
           },
         },
         {
           view: 'admin',
+          adminTab: 'roster',
           target: '#tour-admin-roster-card',
           emoji: '📋',
           section: { en: 'Student Roster', ml: 'സ്റ്റുഡന്റ് ലിസ്റ്റ്' },
@@ -12162,6 +12550,7 @@
         },
         {
           view: 'admin',
+          adminTab: 'add-event',
           target: '#form-create-event',
           emoji: '➕',
           section: { en: 'Quick Event Creator', ml: 'പുതിയ മത്സരങ്ങൾ' },
@@ -12176,6 +12565,7 @@
         },
         {
           view: 'admin',
+          adminTab: 'events',
           target: '#tour-admin-events-card',
           emoji: '🛠️',
           section: { en: 'Events Manager', ml: 'മത്സരങ്ങളുടെ നിയന്ത്രണം' },
@@ -12347,9 +12737,12 @@
         const step = QUICK_TOUR_STEPS[quickTourIndex];
         if (!step) return;
 
-        // Automatically switch app view when walking across Admin, Scoring, and Public Home
+        // Automatically switch app view (and Admin bottom tab) when walking across sections
         if (step.view && currentView !== step.view) {
           setView(step.view, { pushHistory: false });
+        }
+        if (step.view === 'admin' && step.adminTab && activeAdminTab !== step.adminTab) {
+          setAdminTab(step.adminTab, { scrollTop: false });
         }
 
         const ui = QUICK_TOUR_UI[quickTourLang];
@@ -12430,6 +12823,7 @@
 
       function startQuickTour() {
         quickTourReturnView = currentView || 'admin';
+        quickTourReturnAdminTab = activeAdminTab || 'settings';
         quickTourIndex = 0;
         quickTourActive = true;
         document.getElementById('quick-tour-overlay').classList.remove('hidden');
@@ -12447,11 +12841,14 @@
         window.removeEventListener('scroll', scheduleQuickTourReposition, true);
         window.removeEventListener('keydown', handleQuickTourKeydown);
 
-        // Return smoothly to Admin Controls where the user launched the tour
+        // Return smoothly to Admin Controls (and previous Admin bottom tab) where the user launched the tour
         if (quickTourReturnView && currentView !== quickTourReturnView) {
           setView(quickTourReturnView, { pushHistory: false });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        if (quickTourReturnView === 'admin' && quickTourReturnAdminTab) {
+          setAdminTab(quickTourReturnAdminTab, { scrollTop: false });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         if (completed) {
           showToast(QUICK_TOUR_UI[quickTourLang].finishedToast);
         }
